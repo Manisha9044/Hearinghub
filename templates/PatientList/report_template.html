@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: sans-serif; }
+        h2 { color: #003366; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #999; padding: 6px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .section { margin-bottom: 30px; }
+        img.audiogram { max-width: 100%; height: auto; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <h2>Hearing Test Report</h2>
+
+    {% for test in hearing_tests %}
+        <div class="section">
+            <p><strong>First Name:</strong> {{ test.patient.first_name }}</p>
+            <p><strong>Last Name:</strong> {{ test.patient.last_name }}</p>
+            <p><strong>Date of Birth:</strong> {{ test.patient.date_of_birth }}</p>
+            <p><strong>Gender:</strong> {{ test.patient.gender }}</p>
+            <p><strong>Phone Number:</strong> {{ test.patient.user.phone_number }}</p>
+            <p><strong>Email:</strong> {{ test.patient.user.email }}</p>
+            <p><strong>Address:</strong> {{ test.patient.address }}</p>
+            <p><strong>City:</strong> {{ test.patient.city }}</p>
+            <p><strong>State:</strong> {{ test.patient.state }}</p>
+
+            <p><strong>Test Date:</strong> {{ test.test_date }}</p>
+            <p><strong>Audiologist:</strong> {{ test.audiologist.first_name }} {{ test.audiologist.last_name }}</p>
+            <p><strong>Notes:</strong> {{ test.test_notes }}</p>
+
+            
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ear</th>
+                        <th>Threshold (dB)</th>
+                        <th>Frequency (Hz)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Left</td>
+                        <td>{{ test.left_ear_threshold }}</td>
+                        <td>{{ test.left_ear_frequency }}</td>
+                    </tr>
+                    <tr>
+                        <td>Right</td>
+                        <td>{{ test.right_ear_threshold }}</td>
+                        <td>{{ test.right_ear_frequency }}</td>
+                    </tr>
+                </tbody>
+            </table>
+            <!-- Audiogram Chart -->
+            <p><strong>Audiogram Chart:</strong></p>
+            <img class="audiogram" src="{{ audiogram_chart }}" alt="Audiogram Chart" height="450" />
+        </div>
+        <hr>
+    {% endfor %}
+
+</body>
+</html>

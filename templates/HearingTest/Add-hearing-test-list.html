@@ -1,0 +1,209 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="wrapper">
+    <div class="page-wrapper">
+        <div class="page-content">
+            <div class="main-page-hd mb-4">
+                <div class="d-flex align-items-center">
+                    <div>
+                        <a href="{% url 'hearingtest_list' %}" class="btn btn-link pe-0">
+                            <i class="fa fa-caret-left"></i>
+                        </a>
+                    </div>
+                    <div>
+                        <h4 class="mb-0">Add Hearing Test Information</h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form id="hearingTestForm" method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="row g-4">
+                            <!-- Patient -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="patient" class="form-label">Patient</label>
+                                    <select name="patient" id="patient" class="form-select" required>
+                                        <option value="">Select Patient</option>
+                                        {% for patient in patients %}
+                                            <option value="{{ patient.id }}">{{ patient.first_name }} {{ patient.last_name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Audiologist -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="audiologist" class="form-label">Audiologist</label>
+                                    <select name="audiologist" id="audiologist" class="form-select" required>
+                                        <option value="">Select Audiologist</option>
+                                        {% for audiologist in audiologists %}
+                                            <option value="{{ audiologist.id }}">{{ audiologist.first_name }} {{ audiologist.last_name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Left Ear Threshold -->
+                            <div class="col-md-6">
+                                <label for="left_ear_threshold" class="form-label">Left Ear Threshold (dB)</label>
+                                <input type="number" id="left_ear_threshold" name="left_ear_threshold" placeholder="Enter Left Ear Threshold" class="form-control" required>
+                            </div>
+
+                            <!-- Right Ear Threshold -->
+                            <div class="col-md-6">
+                                <label for="right_ear_threshold" class="form-label">Right Ear Threshold (dB)</label>
+                                <input type="number" id="right_ear_threshold" name="right_ear_threshold" placeholder="Enter Right Ear Threshold" class="form-control" required>
+                            </div>
+
+                            <!-- Left Ear Frequency -->
+                            <div class="col-md-6">
+                                <label for="left_ear_frequency" class="form-label">Left Ear Frequency (Hz)</label>
+                                <input type="number" id="left_ear_frequency" name="left_ear_frequency" placeholder="Enter Left Ear Frequency" class="form-control" required>
+                            </div>
+
+                            <!-- Right Ear Frequency -->
+                            <div class="col-md-6">
+                                <label for="right_ear_frequency" class="form-label">Right Ear Frequency (Hz)</label>
+                                <input type="number" id="right_ear_frequency" name="right_ear_frequency" placeholder="Enter Right Ear Frequency" class="form-control" required>
+                            </div>
+
+                            <!-- Min Gain -->
+                            <div class="col-md-6">
+                                <label for="min_gain" class="form-label">Min Gain (dB)</label>
+                                <input type="number" id="min_gain" name="min_gain" placeholder="Enter Min Gain" class="form-control" required>
+                            </div>
+
+                            <!-- Max Gain -->
+                            <div class="col-md-6">
+                                <label for="max_gain" class="form-label">Max Gain (dB)</label>
+                                <input type="number" id="max_gain" name="max_gain" placeholder="Enter Max Gain" class="form-control" required>
+                            </div>
+
+                            <!-- Test Notes -->
+                            <div class="col-md-12">
+                                <label for="test_notes" class="form-label">Test Notes</label>
+                                <textarea id="test_notes" name="test_notes" class="form-control" placeholder="Enter Test Notes"></textarea>
+                            </div>
+
+                            <!-- Chart Display -->
+                            <div class="col-md-12 mt-4">
+                                <div class="chart-container" style="position: relative; height:400px; width:100%">
+                                    <canvas id="audiogramChart"></canvas>
+                                </div>
+                                <div class="text-end mt-3">
+                                    <button type="button" id="updateChart" class="btn btn-secondary">Update Chart</button>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="mt-4 text-end">
+                                <button type="submit" class="btn btn-primary px-5">Add Hearing Test</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Script -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const ctx = document.getElementById('audiogramChart').getContext('2d');
+
+    const standardFrequencies = [125, 250, 500, 1000, 2000, 4000, 8000];
+
+    const chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: standardFrequencies,
+            datasets: [
+                {
+                    label: 'Left Ear',
+                    data: Array(standardFrequencies.length).fill(null),
+                    borderColor: 'blue',
+                    backgroundColor: 'blue',
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    fill: false,
+                    tension: 0.1
+                },
+                {
+                    label: 'Right Ear',
+                    data: Array(standardFrequencies.length).fill(null),
+                    borderColor: 'red',
+                    backgroundColor: 'red',
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    borderDash: [5, 5],
+                    fill: false,
+                    tension: 0.1
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Frequency (Hz)'
+                    }
+                },
+                y: {
+                    title: {
+                        display: true,
+                        text: 'Hearing Threshold (dB HL)'
+                    },
+                    min: -10,
+                    max: 120,
+                    reverse: true,
+                    ticks: {
+                        stepSize: 10
+                    }
+                }
+            }
+        }
+    });
+
+    function findClosestFrequencyIndex(freq) {
+        let closest = 0;
+        let minDiff = Infinity;
+        standardFrequencies.forEach((f, i) => {
+            let diff = Math.abs(f - freq);
+            if (diff < minDiff) {
+                closest = i;
+                minDiff = diff;
+            }
+        });
+        return closest;
+    }
+
+    document.getElementById('updateChart').addEventListener('click', function () {
+        const leftFreq = parseInt(document.getElementById('left_ear_frequency').value);
+        const leftThresh = parseInt(document.getElementById('left_ear_threshold').value);
+        const rightFreq = parseInt(document.getElementById('right_ear_frequency').value);
+        const rightThresh = parseInt(document.getElementById('right_ear_threshold').value);
+
+        if (!isNaN(leftFreq) && !isNaN(leftThresh)) {
+            chart.data.datasets[0].data[findClosestFrequencyIndex(leftFreq)] = leftThresh;
+        }
+
+        if (!isNaN(rightFreq) && !isNaN(rightThresh)) {
+            chart.data.datasets[1].data[findClosestFrequencyIndex(rightFreq)] = rightThresh;
+        }
+
+        chart.update();
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,136 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="wrapper">
+    <div class="page-wrapper">
+        <div class="page-content">
+
+            <!-- Page Heading -->
+            <div class="main-page-hd mb-4">
+                <div class="d-flex align-items-center">
+                    <div>
+                        <a href="{% url 'fitting_configuration_list' %}" class="btn btn-link pe-0">
+                            <i class="fa fa-caret-left"></i>
+                        </a>
+                    </div>
+                    <div>
+                        <h4 class="mb-0">Add Fitting Configuration</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Card -->
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="row g-4">
+                            
+                            <!-- Patient -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="patient" class="form-label">Select Patient</label>
+                                    <select class="form-select" name="patient" id="patient" required>
+                                        <option value="" selected disabled>-- Select Patient --</option>
+                                        {% for patient in patients %}
+                                            <option value="{{ patient.id }}">{{ patient.first_name }} {{ patient.last_name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Hearing Aid -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="hearing_aid" class="form-label">Select Hearing Aid</label>
+                                    <select class="form-select" name="hearing_aid" id="hearing_aid">
+                                        <option value="" selected disabled>-- Select Hearing Aid --</option>
+                                        {% for aid in hearing_aids %}
+                                            <option value="{{ aid.id }}">{{ aid.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Audiologist -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="audiologist" class="form-label">Select Audiologist</label>
+                                    <select class="form-select" name="audiologist" id="audiologist">
+                                        <option value="" selected disabled>-- Select Audiologist --</option>
+                                        {% for aud in audiologists %}
+                                            <option value="{{ aud.id }}">{{ aud.first_name }} {{ aud.last_name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Compression Ratio -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="compression_ratio" class="form-label">Compression Ratio</label>
+                                <input type="number" step="0.01" name="compression_ratio" id="compression_ratio" class="form-control">
+                            </div>
+                        </div>
+
+                            {% comment %} <!-- Configuration Data -->
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label for="configuration_data" class="form-label">Configuration Data</label>
+                                    <textarea name="configuration_data" id="configuration_data" rows="4" class="form-control" placeholder="Enter configuration details" required></textarea>
+                                </div>
+                            </div> {% endcomment %}
+
+                         
+                        <!-- Gain Settings -->
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label for="gain_settings" class="form-label">Gain Settings (JSON)</label>
+                                <textarea name="gain_settings" id="gain_settings" class="form-control" rows="3" placeholder='e.g. {"low": 5, "high": 10}'></textarea>
+                            </div>
+                        </div>
+
+                        
+
+                      
+
+                        <!-- Custom Tuning -->
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label for="custom_tuning" class="form-label">Custom Tuning (JSON)</label>
+                                <textarea name="custom_tuning" id="custom_tuning" class="form-control" rows="3" placeholder='e.g. {"band1": 3.2, "band2": 1.1}'></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Notes -->
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label for="notes" class="form-label">Notes</label>
+                                <textarea name="notes" id="notes" class="form-control" rows="3" placeholder="Add any additional notes here..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Real-time Simulation -->
+                            <div class="col-md-12">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="real_time_simulation" name="real_time_simulation">
+                                    <label class="form-check-label" for="real_time_simulation">Enable Real-time Simulation</label>
+                                </div>
+                            </div>
+                        </div> 
+
+                        <!-- Submit Button -->
+                        <div class="mt-4 text-end">
+                            <button type="submit" class="btn btn-primary px-5">
+                                <i class="zmdi zmdi-plus me-1"></i> Add Configuration
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

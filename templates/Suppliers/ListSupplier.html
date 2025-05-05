@@ -1,0 +1,225 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+.active-switch {
+  position: relative;
+  display: block;
+  width: 87px;
+  height: 30px;
+  padding: 3px;
+  margin: 0 10px 0 0;
+  background: linear-gradient(to bottom, #eeeeee, #FFFFFF 25px);
+  background-image: -webkit-linear-gradient(top, #ffffff, #FFFFFF 25px);
+  border-radius: 18px;
+  box-shadow: inset 0 -1px white, inset 0 1px 1px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  box-sizing: content-box;
+}
+
+.active-switch-input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  box-sizing: content-box;
+}
+
+.active-switch-label {
+  position: relative;
+  display: block;
+  height: inherit;
+  font-size: 10px;
+  text-transform: uppercase;
+  background: #424244;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12), inset 0 0 2px rgba(0, 0, 0, 0.15);
+  box-sizing: content-box;
+}
+
+.active-switch-label:before,
+.active-switch-label:after {
+  position: absolute;
+  top: 50%;
+  margin-top: -.5em;
+  line-height: 1;
+  -webkit-transition: inherit;
+  -moz-transition: inherit;
+  -o-transition: inherit;
+  transition: inherit;
+  box-sizing: content-box;
+}
+
+.active-switch-label:before {
+  content: attr(data-off);
+  right: 11px;
+  color: #ffffff;
+  text-shadow: 0 1px rgba(255, 255, 255, 0.5);
+}
+
+.active-switch-label:after {
+  content: attr(data-on);
+  left: 11px;
+  color: #FFFFFF;
+  text-shadow: 0 1px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+}
+
+.active-switch-input:checked~.active-switch-label {
+  background: #008cff;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15), inset 0 0 3px rgba(0, 0, 0, 0.2);
+}
+
+.active-switch-input:checked~.active-switch-label:before {
+  opacity: 0;
+}
+
+.active-switch-input:checked~.active-switch-label:after {
+  opacity: 1;
+}
+
+.active-switch-handle {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(to bottom, #FFFFFF 40%, #f0f0f0);
+  background-image: -webkit-linear-gradient(top, #FFFFFF 40%, #f0f0f0);
+  border-radius: 100%;
+  box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.2);
+}
+
+.active-switch-handle:before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: -6px 0 0 -6px;
+  width: 12px;
+  height: 12px;
+  background: linear-gradient(to bottom, #eeeeee, #FFFFFF);
+  background-image: -webkit-linear-gradient(top, #eeeeee, #FFFFFF);
+  border-radius: 6px;
+  box-shadow: inset 0 1px rgba(0, 0, 0, 0.02);
+}
+
+.active-switch-input:checked~.active-switch-handle {
+  left: 61px;
+  box-shadow: -1px 1px 5px rgba(0, 0, 0, 0.2);
+}
+
+/* Transition
+    ========================== */
+.active-switch-label,
+.active-switch-handle {
+  transition: All 0.3s ease;
+  -webkit-transition: All 0.3s ease;
+  -moz-transition: All 0.3s ease;
+  -o-transition: All 0.3s ease;
+}
+</style>
+<div class="wrapper">
+    <div class="page-wrapper">
+        <div class="page-content">
+            <div class="main-page-hd mb-3">
+                <div class="overview-wrap d-flex justify-content-between align-items-center">
+                    <h4 class="title-1">Supplier List</h4>
+                    <div class="d-flex gap-2">
+                      
+                        <a href="{% url 'add_supplier' %}" class="btn btn-primary">
+                            <i class="zmdi zmdi-plus"></i> Add New Supplier
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <hr/>
+
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-borderless table-striped" id="mytable4">
+                            <thead>
+                                <tr>
+                                    <th>Sr No</th>
+                                    <th>Full Name</th>
+                                    <th>Email</th>
+                                    <th>Phone Number</th>
+                                    <th>Address</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for data in supplierdata %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ data.fullname }}</td>
+                                    <td>{{ data.user.email }}</td>
+                                    <td>{{ data.user.phone_number }}</td>
+                                    <td>{{ data.address }}</td>
+                                    <td>
+                                        <label class="active-switch">
+                                            <input class="active-switch-input" type="checkbox"
+                                                   {% if data.user.is_active %}checked{% endif %}
+                                                   id="status{{ data.id }}"
+                                                   onclick="toggleUserStatus('{{ data.id }}')" />
+                                            <span class="active-switch-label" data-on="Active" data-off="Inactive"></span>
+                                            <span class="active-switch-handle"></span>
+                                        </label>
+                                    </td>
+                                    
+                                    <td>
+                                        <a href="{% url 'edit_supplier' data.id %}">
+                                           <i class="fas fa-edit text-warning"></i>
+                                        </a> |
+                                        <a href="{% url 'delete_supplier' data.id %}" onclick="return confirm('Are you sure you want to delete this supplier?');">
+                                           <i class="fas fa-trash-alt text-danger"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleUserStatus(id) {
+        var Userstatus = $("#status" + id).is(":checked") ? "True" : "False";
+
+        $.ajax({
+            type: 'POST',
+            url: '/dashboard/active-inactive-supplier/' + id + '/',  
+            data: {
+                Userstatus: Userstatus,
+                csrfmiddlewaretoken: '{{ csrf_token }}'
+            },
+            success: function (data) {
+                // Optional: Show a success message
+                console.log("Status updated successfully.");
+            },
+        });
+    }
+
+    $(document).ready(function () {
+        $('#mytable4').DataTable({
+            language: {
+                searchPlaceholder: "Type here..."
+            }
+        });
+    });
+
+    window.setTimeout(function () {
+        $(".alert").fadeTo(500, 0).slideUp(500, function () {
+            $(this).remove();
+        });
+    }, 4000);
+</script>
+{% endblock content %}

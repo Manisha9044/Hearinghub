@@ -1,0 +1,47 @@
+
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<!-- Start page wrapper -->
+<div class="page-wrapper">
+  <div class="page-content">
+    <div class="card">
+      <div class="card-body">
+        <h4 class="mb-3">Hearing Test Results for {{ patient.first_name }} {{ patient.last_name }}</h4>
+        <hr />
+
+        {% if hearing_tests %}
+          <div id="editor">
+            {% for test in hearing_tests %}
+              <div class="mb-4 p-3 border rounded shadow-sm">
+			 
+                <strong>Date:</strong> {{ test.test_date }}<br>
+                <strong>Left Threshold:</strong> {{ test.left_ear_threshold }}<br>
+                <strong>Right Threshold:</strong> {{ test.right_ear_threshold }}<br>
+                <strong>Left Frequency:</strong> {{ test.left_ear_frequency }}<br>
+                <strong>Right Frequency:</strong> {{ test.right_ear_frequency }}<br>
+                <strong>Min Gain:</strong> {{ test.min_gain }}<br>
+                <strong>Max Gain:</strong> {{ test.max_gain }}<br>
+                <strong>Features:</strong> {{ test.features }}<br>
+                <strong>Hearing Loss Range:</strong> {{ test.hearing_loss_range }}<br>
+                {% if test.audiogram_chart %}
+                    <img src="{{ test.audiogram_chart.url }}" alt="Audiogram" width="400">
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+           <p>No hearing tests found for this patient.</p>
+        {% endif %}
+        
+      </div>
+    </div>
+  </div>
+</div>
+<!-- End page wrapper -->
+
+
+
+{% endblock content %}

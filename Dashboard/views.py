@@ -1,0 +1,1286 @@
+from django.shortcuts import render,redirect
+from django.views import View
+from django.contrib import messages
+from Dashboard.models import *
+from django.contrib.auth import authenticate, login,logout
+from django.contrib.auth import update_session_auth_hash
+from django.http import HttpResponse
+from Dashboard.admin import* 
+import random
+import string
+from django.template.loader import get_template
+from xhtml2pdf import pisa
+import matplotlib.pyplot as plt
+from io import BytesIO
+from django.core.files.base import ContentFile
+from django.utils.decorators import method_decorator
+from django.contrib.auth.decorators import login_required
+import uuid
+import json
+from django.db.models import Q 
+from django.shortcuts import render, get_object_or_404
+
+from reportlab.lib.pagesizes import letter
+from reportlab.lib import colors
+from reportlab.pdfgen import canvas
+import io
+import base64
+
+# Create your views here.
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
+class IndexView(View):
+    def get(self, request):
+        totapatients = Patient.objects.all().count()
+        totalappointments = Appointment.objects.all().count()
+        return render(request, 'dashboard/index.html',{'totapatients':totapatients,
+                                                       'totalappointments':totalappointments,
+                                                       'active1': 'active'}) 
+    
+class AdminLogin(View):
+    def get(self,request):
+        if request.user.is_authenticated:
+            return redirect('index')
+        return render(request,'dashboard/admin-login.html')
+    def post(self, request):
+        email = request.POST.get('email')
+        print(email,'hjsdffg')
+        password = request.POST.get('password')
+        print(password,'hjsdffg')
+        user = authenticate(request=request,email=email,password=password) 
+        print(user,'hjsdffg')
+        if user:
+            user_data= CustomUser.objects.filter(email=email).first()
+            if user_data.is_superuser == True:
+                login(request,user)
+                messages.success(request,'Login Successfully')
+                return redirect('index')
+        messages.error(request, 'Wrong email  and Password')
+        return render(request, 'dashboard/admin-login.html')
+    
+        
+class AdminUpdateProfile(View):
+    def get(self,request):
+        if request.user.is_superuser:
+            admindata = CustomUser.objects.filter(id=request.user.id,is_superuser=True)
+            return render(request,'dashboard/admin-profile.html',{'admindata':admindata})   
+        messages.error(request, "You are not authorized to access this page.")
+        return redirect('index')  
+
+    def post(self, request):
+        id = request.user.id
+        first_name = request.POST.get('first_name')
+        last_name = request.POST.get('last_name')
+        email = request.POST.get('email')
+        phone_number = request.POST.get('phone_number')
+        profile_pic = request.FILES.get('profile_pic')
+        print(profile_pic,'profile_pic')
+        user = CustomUser.objects.get(id=id)
+        user.first_name = first_name
+        user.last_name = last_name
+        user.email = email
+        user.phone_number = phone_number
+        if profile_pic:
+            user.profile_pic = profile_pic  
+       
+        user.save()
+        messages.success(request,'User Profile Updated Successfully!!')
+        return redirect('index')      
+    
+
+class Admin_changepassword(View):
+    def get(self,request):
+        return render(request,'dashboard/admin-reset-password.html')
+    def post(self,request):
+        new_password = request.POST.get('new_password')
+        confirm_password = request.POST.get('confirm_password')
+        if new_password == confirm_password:
+            user = CustomUser.objects.get(id=request.user.id)
+            user.set_password(new_password)
+            user.save()
+            update_session_auth_hash(request,user)
+            messages.success(request, 'Password changed successfully.')
+            return redirect('index') 
+        else:
+            messages.error(request, 'New password and confirm password do not match.')
+            return render(request, 'dashboard/admin-reset-password.html')  
+
+class AdminLogoutView(View):
+    def get(self, request):
+            logout(request)
+            messages.success(request, 'Logout successfully.')
+            return redirect('admin_login')    
+    
+
+class PatientList(View):
+    def get(self,request):
+        Patientdata = Patient.objects.all()
+        return render(request,'PatientList/Patient-details.html',{'Patientdata':Patientdata,'active2':'active'})
+    
+class AddPatient(View):
+    def get(self, request):
+        patientdata = CustomUser.objects.filter(is_patient=True, user_type="Patient")
+        return render(request, 'PatientList/Add-patient.html', {'patientdata': patientdata,'active2':'active'})
+
+    def post(self, request):
+        email = request.POST.get('email', '').strip()
+        phone_number = request.POST.get('phone_number', '').strip()
+        first_name = request.POST.get('first_name', '').strip()
+        last_name = request.POST.get('last_name', '').strip()
+        dob = request.POST.get('date_of_birth', '').strip()
+        gender = request.POST.get('gender', '').strip()
+        address = request.POST.get('address', '').strip()
+        city = request.POST.get('city', '').strip()
+        state = request.POST.get('state', '').strip()
+        country = request.POST.get('country', '').strip()
+
+        if CustomUser.objects.filter(email=email).exists():
+            messages.error(request, 'Email already exists!')
+            return redirect('add_patient')
+
+        if CustomUser.objects.filter(phone_number=phone_number).exists():
+            messages.error(request, 'Phone number already exists!')
+            return redirect('add_patient')
+
+        try:
+            user = CustomUser.objects.create(
+                email=email,
+                phone_number=phone_number,
+                user_type="Patient",
+                is_patient=True
+            )
+
+            Patient.objects.create(
+                user=user,
+                first_name=first_name,
+                last_name=last_name,
+                date_of_birth=dob,
+                gender=gender,
+                address=address,
+                city=city,
+                state=state,
+                country=country
+            )
+
+            messages.success(request, 'Patient added successfully!')
+            return redirect('patient_list')
+
+        except Exception as e:
+            messages.error(request, f'An error occurred: {str(e)}')
+            return redirect('add_patient')
+
+class EditPatient(View):
+    def get(self,request,id):
+        Patientdata = Patient.objects.get(id=id)  
+        user = Patientdata.user
+        return render(request,'PatientList/edit-patient.html',{'Patientdata':Patientdata,'user': user, 'active2':'active'})
+    
+        
+    def post(self,request,id):
+        Patientdata = Patient.objects.get(id=id)  
+        user = Patientdata.user 
+        First_name = request.POST.get('first_name')
+        Last_name = request.POST.get('last_name')
+        DOB = request.POST.get('date_of_birth')
+        user_email = request.POST.get('user_email')  
+        print(user_email)
+        user_phone = request.POST.get('user_phone') 
+        print(user_phone)
+        Address = request.POST.get('address')
+        gender = request.POST.get('gender')
+        city = request.POST.get('city')
+        state = request.POST.get('state')
+        country = request.POST.get('country')
+        try:
+            user.email = user_email
+            user.phone_number = user_phone
+            user.save()
+            Patientdata.first_name=First_name
+            Patientdata.last_name=Last_name
+            Patientdata.date_of_birth=DOB
+            Patientdata.user = user
+            Patientdata.address=Address
+            Patientdata.gender=gender
+            Patientdata.city=city
+            Patientdata.state=state
+            Patientdata.country=country
+            Patientdata.save()
+            messages.success(request, 'Patient Edit data successfully!')
+            return redirect('patient_list')
+        except Exception as e:
+            # Handle errors
+            messages.error(request, f"Error updating Patient: {str(e)}")
+            return redirect('edit_patient', id=id) 
+       
+class DeletePatient(View):
+    def get(self,request,id):
+        Patientdata = Patient.objects.get(id=id)
+        Patientdata.delete()    
+        messages.success(request, 'Patient Deleted successfully!')
+        return redirect('patient_list') 
+
+class PatientDetailCombinedView(View):
+    def get(self, request, id):
+        patient = get_object_or_404(Patient, id=id)
+        tests = HearingTest.objects.filter(patient=patient).order_by('-test_date')
+        hearing_tests = HearingTest.objects.filter(patient=patient).order_by('-test_date').first()
+       
+        
+        
+        context = {
+            'Patientdata': patient,
+            'active2': 'active',
+            'tests': tests,  # history
+            'hearing_tests':hearing_tests
+            
+        }
+        return render(request, 'PatientList/details-patient.html', context)
+
+    def post(self, request, id):
+        patient = get_object_or_404(Patient, id=id)
+        
+        # Get form data
+        first_name = request.POST.get('first_name')
+        last_name = request.POST.get('last_name')
+        dob = request.POST.get('date_of_birth')
+        user_email = request.POST.get('user_email')
+        user_phone = request.POST.get('user_phone')
+        address = request.POST.get('address')
+
+        try:
+            user = CustomUser.objects.get(email=user_email, phone_number=user_phone)
+        except CustomUser.DoesNotExist:
+            messages.error(request, 'User with the provided email and phone does not exist.')
+            return redirect('edit_patient', id=id)
+
+        # Update patient
+        patient.first_name = first_name
+        patient.last_name = last_name
+        patient.date_of_birth = dob
+        patient.user = user
+        patient.address = address
+        patient.save()
+
+        messages.success(request, 'Patient data edited successfully!')
+        return redirect('patient_list')
+
+
+ 
+    
+class PatientExportView(View):  
+    def get(self, request):
+        patients = Patient.objects.all().order_by('-user')
+        template_path = 'PatientList/patient_pdf_template.html'  # Create this HTML file in your templates folder
+        context = {'patients': patients}
+        
+        # Render HTML
+        template = get_template(template_path)
+        html = template.render(context)
+        
+        # Generate PDF
+        response = HttpResponse(content_type='application/pdf')
+        response['Content-Disposition'] = 'attachment; filename="Patientstatus.pdf"'
+        pisa_status = pisa.CreatePDF(html, dest=response)
+        
+        if pisa_status.err:
+            return HttpResponse('Error while generating PDF: <pre>' + html + '</pre>')
+        return response    
+
+class AppointmentList(View):
+    def get(self,request):
+        appointmentdata = Appointment.objects.all()
+        return render(request,'Manage-Appoinment/Appointment-list.html',{'appointmentdata':appointmentdata,'active3':'active'})
+        
+class AddAppointment(View):
+    def get(self,request):
+        patients = Patient.objects.all()
+        return render(request,'Manage-Appoinment/Add-Appointment.html',{'patients':patients,'active3':'active'})    
+    def post(self,request):
+        patient_id = request.POST.get('patient')
+       
+        Appointment_date = request.POST.get('appointment_date')
+        Reason = request.POST.get('reason')
+        Status = request.POST.get('status')
+        Notes = request.POST.get('notes')
+        appointment_no = self.generate_appointment_no()
+
+        try:
+            patient = Patient.objects.get(id=patient_id)
+        except Patient.DoesNotExist:
+            messages.error(request, 'Patient not found')
+            return redirect('add_appointment') 
+       
+       
+        appointmentdata = Appointment.objects.create(appointment_date=Appointment_date,
+                                                     reason=Reason,status=Status,notes=Notes,
+                                                     patient=patient,appointment_no=appointment_no,)
+        appointmentdata.save()
+        messages.success(request, 'Patient Appointment added successfully!')
+        return redirect('appointment_list')  
+    def generate_appointment_no(self):
+        prefix = "APT"
+        while True:
+            random_str = ''.join(random.choices(string.digits, k=3))
+            appointment_no = f"{prefix}{random_str}"
+            if not Appointment.objects.filter(appointment_no=appointment_no).exists():
+                return appointment_no
+
+class EditAppointment(View):
+    def get(self,request,id):
+        appointdata = Appointment.objects.get(id=id)  
+        patients = Patient.objects.all()
+        return render(request,'Manage-Appoinment/Edit-Appointment.html',{'appointdata':appointdata,'patients':patients,'active3':'active'})
+    
+    def post(self,request,id):
+        appointdata = Appointment.objects.get(id=id)
+        patient_id = request.POST.get('patient')
+        patient = Patient.objects.get(id=patient_id)
+       
+        Appointment_date = request.POST.get('appointment_date')
+        Reason = request.POST.get('reason')
+        Status = request.POST.get('status')
+        Notes = request.POST.get('notes')
+        appointdata.patient=patient
+        appointdata.appointment_date=Appointment_date
+        appointdata.reason=Reason
+        appointdata.status=Status
+        appointdata.notes=Notes
+        appointdata.save()
+        messages.success(request, 'Appointment Edit data successfully!')
+        return redirect('appointment_list')
+    
+class DeleteAppointment(View):
+    def get(self,request,id):
+        appointdata = Appointment.objects.get(id=id)
+        appointdata.delete()
+        messages.success(request,'Delete appointment successfully')
+        return redirect('appointment_list')
+    
+class DetailsAppointment(View):
+    def get(self,request,id):
+        appointdata = Appointment.objects.get(id=id)  
+        patients = Patient.objects.all()
+        return render(request,'Manage-Appoinment/details-appointment.html',{'appointdata':appointdata,'patients':patients,'active3':'active'})
+    
+    def post(self,request,id):
+        appointdata = Appointment.objects.get(id=id)
+        patient_id = request.POST.get('patient')
+        patient = Patient.objects.get(id=patient_id)
+       
+        Appointment_date = request.POST.get('appointment_date')
+        Reason = request.POST.get('reason')
+        Status = request.POST.get('status')
+        Notes = request.POST.get('notes')
+        appointdata.patient=patient
+        appointdata.appointment_date=Appointment_date
+        appointdata.reason=Reason
+        appointdata.status=Status
+        appointdata.notes=Notes
+        appointdata.save()
+        messages.success(request, 'Appointment Edit data successfully!')
+        return redirect('appointment_list')  
+    
+
+class HearingTestList(View):
+    def get(self,request):
+        hearingtestdata = HearingTest.objects.all()
+        return render(request,'HearingTest/Hearing-test-list.html',{'hearingtestdata':hearingtestdata,'active4':'active'})
+
+
+
+class CompatibleHearingAidCatalogView(View):
+    template_name = 'HearingTest/compatible_catalog.html'
+
+    def get(self, request, id):
+        test = HearingTest.objects.get(id=id)
+        test_min_gain = test.min_gain or 0
+        test_max_gain = test.max_gain or 0
+        aids = HearingAidModel.objects.filter(
+            min_gain__lte=test_max_gain,
+            max_gain__gte=test_min_gain
+        )
+        context = {
+            'test': test,
+            'aids': aids,
+            
+        }
+        return render(request, self.template_name, context)
+    
+
+
+class HearingTestReportView(View):
+
+    @staticmethod
+    def render_to_pdf(template_src, context_dict={}):
+        template = get_template(template_src)
+        html = template.render(context_dict)
+        response = HttpResponse(content_type='application/pdf')
+        pisa_status = pisa.CreatePDF(html, dest=response)
+        if pisa_status.err:
+            return HttpResponse('PDF generation error <pre>' + html + '</pre>')
+        return response
+
+    def create_audiogram_chart(self, left_threshold, left_frequency, right_threshold, right_frequency):
+        fig, ax = plt.subplots()
+
+        # Plotting the audiogram data
+        ax.plot(left_frequency, left_threshold, 'bo-', label='Left Ear', markersize=5)
+        ax.plot(right_frequency, right_threshold, 'ro-', label='Right Ear', markersize=5)
+
+        # Set labels and title
+        ax.set_xlabel('Frequency (Hz)')
+        ax.set_ylabel('Threshold (dB)')
+        ax.set_title('Audiogram Chart')
+        ax.legend()
+
+        # Save the plot to a BytesIO object
+        img_stream = io.BytesIO()  # BytesIO used to handle binary data in memory as a file-like object.
+        plt.savefig(img_stream, format='png')
+        img_stream.seek(0)
+
+        # Convert the image data to base64
+        img_base64 = base64.b64encode(img_stream.getvalue()).decode('utf-8')
+        img_url = f'data:image/png;base64,{img_base64}'
+        return img_url
+
+    def get(self, request, patient_id):
+        patient = Patient.objects.get(id=patient_id)
+        test = HearingTest.objects.filter(patient=patient).select_related('audiologist').order_by('-updated_at').first()
+        
+        if not test:
+            return HttpResponse("No hearing test records found for this patient.")
+
+        # Generate the audiogram chart
+        left_threshold = [test.left_ear_threshold]  
+        left_frequency = [test.left_ear_frequency]  
+        right_threshold = [test.right_ear_threshold]  
+        right_frequency = [test.right_ear_frequency]  
+        
+        audiogram_chart = self.create_audiogram_chart(left_threshold, left_frequency, right_threshold, right_frequency)
+
+        context = {
+            'patient': patient,
+            'hearing_tests': [test],
+            'audiogram_chart': audiogram_chart,
+        }
+
+        return self.render_to_pdf('PatientList/report_template.html', context)
+    
+
+# class HearingTestReportView(View):
+
+#     def get(self, request, test_id):
+#         hearing_test = get_object_or_404(HearingTest, id=test_id)
+
+#         # Generate audiogram chart
+#         self.generate_audiogram_chart(hearing_test)
+
+#         # Generate and return PDF
+#         return render(request, 'hearing_test_report.html', {'hearing_test': hearing_test})
+
+#     def generate_audiogram_chart(self, hearing_test):
+#         frequencies = [250, 500, 1000, 2000, 4000, 8000]
+
+#         # Mock threshold values (replace with actual per-frequency values if stored)
+#         left_threshold = [hearing_test.left_ear_threshold] * len(frequencies)
+#         right_threshold = [hearing_test.right_ear_threshold] * len(frequencies)
+
+#         plt.figure(figsize=(8, 6))
+#         plt.plot(frequencies, left_threshold, 'bo-', label='Left Ear')
+#         plt.plot(frequencies, right_threshold, 'ro-', label='Right Ear')
+#         plt.xlabel('Frequency (Hz)')
+#         plt.ylabel('Threshold (dB HL)')
+#         plt.title('Audiogram Chart')
+#         plt.grid(True)
+#         plt.legend()
+
+#         # Save plot to buffer
+#         buf = BytesIO()
+#         plt.savefig(buf, format='png')
+#         buf.seek(0)
+
+#         # Save as image in model
+#         hearing_test.audiogram_chart.save(
+#             f'audiogram_{hearing_test.id}.png',
+#             ContentFile(buf.read()),
+#             save=False
+#         )
+#         buf.close()
+#         hearing_test.save()
+
+#     def generate_pdf(self, hearing_test):
+#         buffer = BytesIO()
+#         c = canvas.Canvas(buffer, pagesize=letter)
+#         width, height = letter
+
+#         c.setFont("Helvetica-Bold", 18)
+#         c.drawString(100, height - 40, f"Hearing Test Report")
+
+#         # Patient Info
+#         c.setFont("Helvetica", 12)
+#         y = height - 80
+#         patient = hearing_test.patient
+#         c.drawString(100, y, f"Patient Name: {patient.first_name} {patient.last_name}")
+#         y -= 20
+#         c.drawString(100, y, f"Date of Birth: {patient.date_of_birth}")
+#         y -= 20
+#         c.drawString(100, y, f"Gender: {patient.get_gender_display()}")
+#         y -= 20
+#         c.drawString(100, y, f"Test Date: {hearing_test.test_date.strftime('%Y-%m-%d')}")
+
+#         # Test Results
+#         y -= 40
+#         c.drawString(100, y, f"Left Ear Threshold: {hearing_test.left_ear_threshold} dB")
+#         y -= 20
+#         c.drawString(100, y, f"Right Ear Threshold: {hearing_test.right_ear_threshold} dB")
+#         y -= 20
+#         c.drawString(100, y, f"Hearing Loss Range: {hearing_test.get_hearing_loss_range_display()}")
+
+#         # Notes
+#         if hearing_test.test_notes:
+#             y -= 40
+#             c.drawString(100, y, f"Notes: {hearing_test.test_notes}")
+
+#         # Audiogram Chart
+#         if hearing_test.audiogram_chart and hearing_test.audiogram_chart.path:
+#             try:
+#                 y -= 220
+#                 c.drawImage(hearing_test.audiogram_chart.path, 100, y, width=400, height=200)
+#             except Exception as e:
+#                 c.drawString(100, y, "Error displaying audiogram image.")
+
+#         c.showPage()
+#         c.save()
+
+#         buffer.seek(0)
+#         return HttpResponse(buffer, content_type='application/pdf')   
+           
+class AddHearingTest(View):
+    def get(self, request):
+        patients = Patient.objects.all()
+        audiologists = CustomUser.objects.filter(is_superuser=True)
+        return render(request, 'HearingTest/Add-hearing-test-list.html', {
+            'patients': patients,
+            'audiologists': audiologists,
+            'active4': 'active'
+        })
+
+    def post(self, request):
+        try:
+            patient_id = request.POST.get('patient')
+            audiologist_id = request.POST.get('audiologist')
+            left_ear_threshold = int(request.POST.get('left_ear_threshold', 0))
+            right_ear_threshold = int(request.POST.get('right_ear_threshold', 0))
+            left_ear_frequency = int(request.POST.get('left_ear_frequency', 0))
+            right_ear_frequency = int(request.POST.get('right_ear_frequency', 0))
+            test_notes = request.POST.get('test_notes', '')
+            min_gain = request.POST.get('min_gain') or 0
+            max_gain = request.POST.get('max_gain') or 0
+
+            
+            try:
+                patient = Patient.objects.get(id=patient_id)
+            except Patient.DoesNotExist:
+                messages.error(request, 'Patient does not exist.')
+                return redirect('add_hearingTest')
+
+            audiologist = None
+            if audiologist_id:
+                try:
+                    audiologist = CustomUser.objects.get(id=audiologist_id)
+                except CustomUser.DoesNotExist:
+                    messages.warning(request, 'Audiologist not found. Proceeding without assigning.')
+
+            
+            avg_threshold = (left_ear_threshold + right_ear_threshold) / 2
+            if avg_threshold <= 25:
+                hearing_loss_range = 'Mild'
+            elif avg_threshold <= 50:
+                hearing_loss_range = 'Moderate'
+            elif avg_threshold <= 75:
+                hearing_loss_range = 'Severe'
+            else:
+                hearing_loss_range = 'Profound'
+
+            # Generate audiogram chart
+            fig, ax = plt.subplots(figsize=(6, 4))
+            ax.plot([left_ear_frequency, right_ear_frequency], [left_ear_threshold, right_ear_threshold], marker='o')
+            ax.set_title('Audiogram Chart')
+            ax.set_xlabel('Frequency (Hz)')
+            ax.set_ylabel('Threshold (dB HL)')
+            ax.invert_yaxis()
+
+            buf = BytesIO()
+            fig.savefig(buf, format='png')
+            buf.seek(0)
+            audiogram_chart_file = ContentFile(buf.read())
+            buf.close()
+
+            # Create and save HearingTest 
+            hearing_test = HearingTest(
+                patient=patient,
+                audiologist=audiologist,
+                left_ear_threshold=left_ear_threshold,
+                right_ear_threshold=right_ear_threshold,
+                left_ear_frequency=left_ear_frequency,
+                right_ear_frequency=right_ear_frequency,
+                test_notes=test_notes,
+                min_gain=min_gain,
+                max_gain=max_gain,
+                hearing_loss_range=hearing_loss_range,
+            )
+            filename = f"audiogram_{uuid.uuid4().hex}.png"
+            hearing_test.audiogram_chart.save(filename, audiogram_chart_file)
+            hearing_test.save()
+
+            messages.success(request, 'Hearing test added successfully!')
+            return redirect('hearingtest_list')
+
+        except Exception as e:
+            messages.error(request, f"An error occurred: {str(e)}")
+            return redirect('add_hearingTest')
+           
+   
+class EditHearingTest(View):
+    def get(self, request, id):
+        try:
+            hearing_test = HearingTest.objects.get(id=id)
+            audiologists = CustomUser.objects.filter(is_superuser=True)
+            patients = Patient.objects.all()
+            hearing_loss_choices = HearingTest._meta.get_field('hearing_loss_range').choices
+
+            # Handling the thresholds to ensure they are correctly formatted
+            left_ear_data = (
+                [int(x) for x in hearing_test.left_ear_threshold.split(',')]
+                if isinstance(hearing_test.left_ear_threshold, str)
+                else [hearing_test.left_ear_threshold] if hearing_test.left_ear_threshold is not None else []
+            )
+
+            right_ear_data = (
+                [int(x) for x in hearing_test.right_ear_threshold.split(',')]
+                if isinstance(hearing_test.right_ear_threshold, str)
+                else [hearing_test.right_ear_threshold] if hearing_test.right_ear_threshold is not None else []
+            )
+
+            return render(request, 'HearingTest/Edit-hearing-test-list.html', {
+                'hearing_test': hearing_test,
+                'audiologists': audiologists,
+                'patients': patients,
+                'left_ear_data': left_ear_data,
+                'right_ear_data': right_ear_data,
+                'hearing_loss_choices': hearing_loss_choices,
+                'active4': 'active'
+            })
+        except HearingTest.DoesNotExist:
+            messages.error(request, 'Hearing test not found!')
+            return redirect('hearingtest_list')
+
+    def post(self, request, id):
+        try:
+            hearing_test = HearingTest.objects.get(id=id)
+
+            # Retrieve Audiologist and Patient IDs
+            audiologist_id = request.POST.get('audiologist', None)
+            patient_id = request.POST['patient']
+
+            hearing_test.audiologist = CustomUser.objects.get(id=audiologist_id) if audiologist_id else None
+            hearing_test.patient = Patient.objects.get(id=patient_id) if patient_id else None
+
+            # Threshold and Frequency values
+            try:
+                left_ear_threshold = int(request.POST['left_ear_threshold'])
+                right_ear_threshold = int(request.POST['right_ear_threshold'])
+                left_ear_frequency = int(request.POST['left_ear_frequency'])
+                right_ear_frequency = int(request.POST['right_ear_frequency'])
+                
+            except ValueError:
+                messages.error(request, 'Invalid threshold or frequency value!')
+                return self.get(request, id)
+
+            # Update threshold and frequency values
+            hearing_test.left_ear_threshold = left_ear_threshold
+            hearing_test.right_ear_threshold = right_ear_threshold
+            hearing_test.left_ear_frequency = left_ear_frequency
+            hearing_test.right_ear_frequency = right_ear_frequency
+
+            # Notes
+            hearing_test.min_gain = request.POST.get('min_gain')
+            hearing_test.max_gain = request.POST.get('max_gain', '')
+            hearing_test.test_notes = request.POST.get('test_notes', '')
+
+            
+            
+
+            # Recalculate hearing loss range
+            avg_threshold = (left_ear_threshold + right_ear_threshold) / 2
+            if avg_threshold <= 25:
+                hearing_test.hearing_loss_range = 'Mild'
+            elif avg_threshold <= 50:
+                hearing_test.hearing_loss_range = 'Moderate'
+            elif avg_threshold <= 75:
+                hearing_test.hearing_loss_range = 'Severe'
+            else:
+                hearing_test.hearing_loss_range = 'Profound'
+
+            # Generate Audiogram Chart
+            fig, ax = plt.subplots(figsize=(6, 4))
+            ax.plot(
+                [left_ear_frequency, right_ear_frequency],
+                [left_ear_threshold, right_ear_threshold],
+                marker='o'
+            )
+            ax.set_title('Audiogram Chart')
+            ax.set_xlabel('Frequency (Hz)')
+            ax.set_ylabel('Threshold (dB HL)')
+            ax.invert_yaxis()
+
+            buf = BytesIO()
+            fig.savefig(buf, format='png')
+            buf.seek(0)
+            audiogram_chart_file = ContentFile(buf.read())
+
+            filename = f"audiogram_{uuid.uuid4().hex}.png"
+            hearing_test.audiogram_chart.save(filename, audiogram_chart_file, save=False)
+
+            # Save the updated hearing test
+            hearing_test.save()
+
+            messages.success(request, 'Hearing test updated successfully!')
+            return redirect('hearingtest_list')
+
+        except HearingTest.DoesNotExist:
+            messages.error(request, 'Hearing test not found!')
+            return redirect('hearingtest_list')
+        except CustomUser.DoesNotExist:
+            messages.error(request, 'Selected audiologist not found!')
+            return self.get(request, id)
+        except Patient.DoesNotExist:
+            messages.error(request, 'Selected patient not found!')
+            return self.get(request, id)
+        except Exception as e:
+            messages.error(request, f'Error: {str(e)}')
+            return self.get(request, id)
+
+        
+       
+class DeleteHearingTest(View):
+    def get(self,request,id):
+        hearingdata = HearingTest.objects.get(id=id)
+        hearingdata.delete()
+        messages.success(request,'Delete Hearing test data successfully')
+        return redirect('hearingtest_list')
+
+class DetailsHearingTest(View):
+    def get(self, request, id):
+        hearing_test = HearingTest.objects.get(id=id)
+        audiologists = CustomUser.objects.filter(is_superuser=True)
+        patients = Patient.objects.all()
+        hearing_loss_choices = HearingTest._meta.get_field('hearing_loss_range').choices
+
+        # Convert thresholds to list
+        left_ear_data = (
+            [int(x) for x in hearing_test.left_ear_threshold.split(',')]
+            if isinstance(hearing_test.left_ear_threshold, str)
+            else [hearing_test.left_ear_threshold] if hearing_test.left_ear_threshold is not None else []
+        )
+
+        right_ear_data = (
+            [int(x) for x in hearing_test.right_ear_threshold.split(',')]
+            if isinstance(hearing_test.right_ear_threshold, str)
+            else [hearing_test.right_ear_threshold] if hearing_test.right_ear_threshold is not None else []
+        )
+
+        return render(request, 'HearingTest/Details-hearing-test.html', {
+            'hearing_test': hearing_test,
+            'audiologists': audiologists,
+            'patients': patients,
+            'left_ear_data': left_ear_data,
+            'right_ear_data': right_ear_data,
+            'hearing_loss_choices': hearing_loss_choices,
+            'active4': 'active'
+        })
+
+    def post(self, request, id):
+        hearing_test = HearingTest.objects.get(id=id)
+
+        try:
+            audiologist_id = request.POST.get('audiologist')
+            patient_id = request.POST.get('patient')
+
+            if audiologist_id:
+                hearing_test.audiologist = CustomUser.objects.get(id=audiologist_id)
+            if patient_id:
+                hearing_test.patient = Patient.objects.get(id=patient_id)
+
+            
+            try:
+                left_ear_threshold = int(request.POST['left_ear_threshold'])
+                right_ear_threshold = int(request.POST['right_ear_threshold'])
+                left_ear_frequency = int(request.POST['left_ear_frequency'])
+                right_ear_frequency = int(request.POST['right_ear_frequency'])
+            except ValueError:
+                messages.error(request, 'Invalid threshold or frequency input!')
+                return self.get(request, id)
+
+            hearing_test.left_ear_threshold = left_ear_threshold
+            hearing_test.right_ear_threshold = right_ear_threshold
+            hearing_test.left_ear_frequency = left_ear_frequency
+            hearing_test.right_ear_frequency = right_ear_frequency
+
+          
+            hearing_test.min_gain = request.POST.get('min_gain')
+            hearing_test.max_gain = request.POST.get('max_gain', '')
+            hearing_test.test_notes = request.POST.get('test_notes', '')
+
+            
+            features_json = request.POST.get('features', '').strip()
+            try:
+                hearing_test.features = json.loads(features_json) if features_json else []
+            except json.JSONDecodeError:
+                hearing_test.features = []
+
+            # Hearing loss range
+            avg_threshold = (left_ear_threshold + right_ear_threshold) / 2
+            if avg_threshold <= 25:
+                hearing_test.hearing_loss_range = 'Mild'
+            elif avg_threshold <= 50:
+                hearing_test.hearing_loss_range = 'Moderate'
+            elif avg_threshold <= 75:
+                hearing_test.hearing_loss_range = 'Severe'
+            else:
+                hearing_test.hearing_loss_range = 'Profound'
+
+            # Audiogram chart
+            fig, ax = plt.subplots(figsize=(6, 4))
+            ax.plot(
+                [left_ear_frequency, right_ear_frequency],
+                [left_ear_threshold, right_ear_threshold],
+                marker='o'
+            )
+            ax.set_title('Audiogram Chart')
+            ax.set_xlabel('Frequency (Hz)')
+            ax.set_ylabel('Threshold (dB HL)')
+            ax.invert_yaxis()
+
+            buf = BytesIO()
+            fig.savefig(buf, format='png')
+            buf.seek(0)
+            chart_file = ContentFile(buf.read())
+            filename = f"audiogram_{uuid.uuid4().hex}.png"
+            hearing_test.audiogram_chart.save(filename, chart_file, save=False)
+
+            hearing_test.save()
+            messages.success(request, 'Hearing test updated successfully!')
+            return redirect('hearingtest_list')
+
+        except CustomUser.DoesNotExist:
+            messages.error(request, 'Selected audiologist not found.')
+        except Patient.DoesNotExist:
+            messages.error(request, 'Selected patient not found.')
+        except Exception as e:
+            messages.error(request, f'Unexpected error: {str(e)}')
+
+        return self.get(request, id)
+
+
+    
+    
+
+     
+    
+
+class SupplierList(View):
+    def get(self,request):
+        supplierdata = Supplier.objects.all()
+        return render(request,'Suppliers/ListSupplier.html',{'supplierdata':supplierdata,'active5':'active'})
+    
+    
+class AddSupplierList(View):
+    def get(self,request):
+        supplierdata = CustomUser.objects.filter(is_supplier=True, user_type="Supplier")
+        return render(request,'Suppliers/AddSupplier.html',{'supplierdata':supplierdata,'active5':'active'}) 
+
+    def post(self, request):
+        email = request.POST.get('email')
+        phone_number = request.POST.get('phone_number')
+        user = CustomUser.objects.create(
+                email=email,
+                phone_number=phone_number,
+                user_type="Supplier",
+                is_supplier =True,
+        )
+        user.save()
+        
+        fullname = request.POST.get('fullname')
+        address = request.POST.get('address')
+
+        try:
+            Supplier.objects.create(
+                user=user,
+                fullname=fullname,
+                address=address,
+            )
+            messages.success(request, f"Supplier '{fullname}' was added successfully.")
+            return redirect('supplier_list')
+    
+
+        except Exception as e:
+            messages.error(request, f"Failed to add supplier: {str(e)}")
+            return redirect('add_supplier')    
+    
+
+class EditSupplierList(View):
+    def get(self, request, supplier_id):
+        supplier = Supplier.objects.get(id=supplier_id)
+        user = supplier.user
+        return render(request, 'Suppliers/EditSupplier.html', {
+            'supplier': supplier,
+            'user': user,'active5':'active'
+        })
+
+    def post(self, request, supplier_id):
+        supplier = Supplier.objects.get(id=supplier_id)
+        user = supplier.user
+        fullname = request.POST.get('fullname')
+        address = request.POST.get('address')
+        user_email = request.POST.get('user_email')
+        print(user_email)
+        user_phone = request.POST.get('user_phone')
+        print(user_phone)
+
+        try:
+            
+            user.email = user_email
+            user.phone_number = user_phone
+            user.save()
+            supplier.fullname = fullname
+            supplier.address = address
+            supplier.save()
+
+            messages.success(request, 'Supplier details have been updated successfully!')
+            return redirect('supplier_list')
+
+        except Exception as e:
+            # Handle errors
+            messages.error(request, f"An error occurred while updating the supplier: {str(e)}")
+            return redirect('edit_supplier', supplier_id=supplier_id) 
+
+class DeleteSupplierList(View):
+    def get(self,request,id):
+        supplierdata = Supplier.objects.get(id=id)
+        supplierdata.delete()
+        messages.success(request,'Delete supplier  data successfully')
+        return redirect('supplier_list')
+    
+
+class SupplierActiveInactive(View):
+    def post(self,request,id):
+        try:
+            supplierdata = Supplier.objects.get(id=id)
+            supplier = CustomUser.objects.get(id=supplierdata.user.id, user_type='Supplier')
+            supplier.is_active = not supplier.is_active
+            supplier.save()
+            return redirect('supplier_list')
+        
+        except (Supplier.DoesNotExist, CustomUser.DoesNotExist):
+            return redirect('supplier_list')      
+        
+    
+               
+class HearingAidList(View):
+    def get(self,request):
+        hearingAiddata = HearingAidModel.objects.all()
+        type_filter = request.GET.get('style')
+        brand_filter = request.GET.get('brand')
+        price_filter = request.GET.get('price')
+        if type_filter:
+            hearingAiddata = hearingAiddata.filter(style=type_filter)
+
+        if brand_filter:
+            hearingAiddata = hearingAiddata.filter(brand__icontains=brand_filter)
+
+        if price_filter:
+            hearingAiddata = hearingAiddata.filter(price=price_filter)
+        return render(request,'HearingAid/List-HearingAid.html',{'hearingAiddata':hearingAiddata,'active6':'active'})
+    
+
+
+class AddHearingAidView(View):
+    def get(self, request):
+        supplierdata = Supplier.objects.all()
+        return render(request, 'HearingAid/Add-HearingAid.html', {'supplierdata': supplierdata,'active6':'active'})
+
+    def post(self, request):
+        supplier_id = request.POST.get('supplier')
+        name = request.POST.get('name')
+        style = request.POST.get('style')
+        price = request.POST.get('price')
+        brand = request.POST.get('brand')
+        description = request.POST.get('description')
+        image = request.FILES.get('image')  
+
+        try:
+            supplier = Supplier.objects.get(id=supplier_id)
+            HearingAidModel.objects.create(
+                supplier=supplier,
+                name=name,
+                style=style,
+                price=price,
+                brand=brand,
+                description=description,
+                image=image
+            )
+            messages.success(request, 'Hearing aid model added successfully!')
+            return redirect('hearing_aid_list')
+        except Supplier.DoesNotExist:
+            messages.error(request, 'Selected supplier does not exist.')
+            return redirect('add_hearing_aid')
+
+        except Exception as e:
+            messages.error(request, f'An unexpected error occurred: {e}')
+            return redirect('add_hearing_aid')
+        
+class EditHearingAidView(View):
+    def get(self, request,id):
+        aidmodeldata = HearingAidModel.objects.get(id=id)
+        supplierdata = Supplier.objects.all()
+        return render(request, 'HearingAid/Edit-HearingAid.html', {'aidmodeldata': aidmodeldata,'supplierdata':supplierdata,'active6':'active'})
+
+    def post(self, request,id):
+        aidmodeldata = HearingAidModel.objects.get(id=id)
+        supplier_id = request.POST.get('supplier')
+        supplier_instance = Supplier.objects.get(id=supplier_id)
+        name = request.POST.get('name')
+        style = request.POST.get('style')
+        price = request.POST.get('price')
+        brand = request.POST.get('brand')
+        description = request.POST.get('description')
+        image = request.FILES.get('image')  # Image upload
+        if image:  # Update image only if a new one is uploaded 
+            aidmodeldata.image = image
+
+      
+        aidmodeldata.supplier = supplier_instance
+        aidmodeldata.name=name
+        aidmodeldata.style=style
+        aidmodeldata.price=price
+        aidmodeldata.brand=brand
+        aidmodeldata.description=description
+        aidmodeldata.save()
+        messages.success(request, 'Hearing aid model updated successfully!')
+        return redirect('hearing_aid_list') 
+    
+class DeleteHearingAidView(View):
+    def get(self,request,id):
+        aidmodeldata = HearingAidModel.objects.get(id=id)
+        aidmodeldata.delete()
+        messages.success(request,'Delete Hearing aid model data successfully')
+        return redirect('hearing_aid_list') 
+
+
+
+class DetailsHearingAidView(View):
+    def get(self, request,id):
+        aidmodeldata = HearingAidModel.objects.get(id=id)
+        supplierdata = Supplier.objects.all()
+        return render(request, 'HearingAid/DetailsHearingAid.html', {'aidmodeldata': aidmodeldata,'supplierdata':supplierdata,'active6':'active'})
+
+    def post(self, request,id):
+        aidmodeldata = HearingAidModel.objects.get(id=id)
+        supplier_id = request.POST.get('supplier')
+        supplier_instance = Supplier.objects.get(id=supplier_id)
+        name = request.POST.get('name')
+        style = request.POST.get('style')
+        price = request.POST.get('price')
+        brand = request.POST.get('brand')
+        description = request.POST.get('description')
+        image = request.FILES.get('image')  # Image upload
+        if image:  # Update image only if a new one is uploaded 
+            aidmodeldata.image = image
+
+      
+        aidmodeldata.supplier = supplier_instance
+        aidmodeldata.name=name
+        aidmodeldata.style=style
+        aidmodeldata.price=price
+        aidmodeldata.brand=brand
+        aidmodeldata.description=description
+        aidmodeldata.save()
+        messages.success(request, 'Hearing aid model updated successfully!')
+        return redirect('hearing_aid_list')       
+
+# from .utils import recommend_hearing_aids_for_test
+
+# class RecommendHearingAidsView(View):
+#     def get(self, request, test_id):
+#         hearing_test = get_object_or_404(HearingTest, id=test_id)
+#         recommended_aids = recommend_hearing_aids_for_test(hearing_test)
+
+#         return render(request, 'recommendations.html', {
+#             'hearing_test': hearing_test,
+#             'recommended_aids': recommended_aids
+#         })
+
+
+class FittingConfigurationList(View):
+    def get(self,request):
+        fittingdata = FittingConfiguration.objects.all()
+        return render(request,'FitAndConfigrations/fittinglist.html',{'fittingdata':fittingdata,'active7':'active'})
+
+
+
+class FittingConfigurationCreateView(View):
+    def get(self, request):
+        patients = Patient.objects.all()
+        hearing_aids = HearingAidModel.objects.all()
+        audiologists = CustomUser.objects.filter(is_superuser=True)
+
+        context = {
+            'patients': patients,
+            'hearing_aids': hearing_aids,
+            'audiologists': audiologists
+        }
+        return render(request, 'FitAndConfigrations/add_fitting_configuration.html', context)
+
+    def post(self, request):
+        try:
+            patient_id = request.POST.get('patient')
+            hearing_aid_id = request.POST.get('hearing_aid')
+            audiologist_id = request.POST.get('audiologist')
+
+            gain_settings = request.POST.get('gain_settings')  # JSON string
+            compression_ratio = request.POST.get('compression_ratio')
+            custom_tuning = request.POST.get('custom_tuning')  # JSON string
+            real_time_simulation = request.POST.get('real_time_simulation') == 'on'
+            notes = request.POST.get('notes', '')
+            
+
+            patient = Patient.objects.get(id=patient_id)
+            hearing_aid = HearingAidModel.objects.get(id=hearing_aid_id) if hearing_aid_id else None
+            audiologist = CustomUser.objects.get(id=audiologist_id) if audiologist_id else None
+
+            FittingConfiguration.objects.create(
+                patient=patient,
+                hearing_aid=hearing_aid,
+                audiologist=audiologist,
+                gain_settings=json.loads(gain_settings) if gain_settings else {},
+                compression_ratio=compression_ratio or None,
+                custom_tuning=json.loads(custom_tuning) if custom_tuning else {},
+                real_time_simulation=real_time_simulation,
+                notes=notes,
+               
+            )
+
+            messages.success(request, "Fitting configuration saved successfully.")
+            return redirect('fitting_configuration_list')
+        except Exception as e:
+            messages.error(request, f"Error saving configuration: {e}")
+            return redirect('fitting_confi_add')
+
+class FittingConfigurationupdateView(View):
+    def get(self, request, id):
+        fittingConfi = get_object_or_404(FittingConfiguration, id=id)
+        patients = Patient.objects.all()
+        hearing_aids = HearingAidModel.objects.all()
+        audiologists = CustomUser.objects.filter(is_superuser=True)
+        context = {
+            'fittingConfi': fittingConfi,
+            'patients': patients,
+            'hearing_aids': hearing_aids,
+            'audiologists': audiologists
+        }
+        return render(request, 'FitAndConfigrations/edit-fitting-confugrations.html', context)
+
+    def post(self, request, id):
+        fittingConfi = get_object_or_404(FittingConfiguration, id=id)
+
+        patient_id = request.POST.get('patient')
+        hearing_aid_id = request.POST.get('hearing_aid')
+        audiologist_id = request.POST.get('audiologist')
+
+        gain_settings = request.POST.get('gain_settings')
+        custom_tuning = request.POST.get('custom_tuning')
+
+
+        try:
+            gain_data = json.loads(gain_settings) if gain_settings else None
+            tuning_data = json.loads(custom_tuning) if custom_tuning else None
+        except json.JSONDecodeError:
+            patients = Patient.objects.all()
+            hearing_aids = HearingAidModel.objects.all()
+            audiologists = CustomUser.objects.filter(is_superuser=True)
+            context = {
+                'fittingConfi': fittingConfi,
+                'patients': patients,
+                'hearing_aids': hearing_aids,
+                'audiologists': audiologists,
+                'json_error': "Enter valid JSON in Gain Settings or Custom Tuning"
+            }
+            messages.error(request, "Invalid JSON format. Please correct and try again.")
+            return render(request, 'FitAndConfigrations/edit-fitting-confugrations.html', context)
+
+        # Assign relationships (safe, assuming IDs are valid)
+        fittingConfi.patient = Patient.objects.get(id=patient_id)
+        fittingConfi.hearing_aid = HearingAidModel.objects.get(id=hearing_aid_id)
+        fittingConfi.audiologist = CustomUser.objects.get(id=audiologist_id)
+
+        # Assign validated JSON and other fields
+        fittingConfi.gain_settings = gain_data
+        fittingConfi.custom_tuning = tuning_data
+        fittingConfi.compression_ratio = request.POST.get('compression_ratio') or None
+        fittingConfi.real_time_simulation = request.POST.get('real_time_simulation') == 'on'
+        fittingConfi.notes = request.POST.get('notes', '')
+
+        fittingConfi.save()
+        messages.success(request, "Fitting configuration updated successfully.")
+        return redirect('fitting_configuration_list')
+
+
+class FittingConfigurationDetails(View):
+    def get(self, request, id):
+        fittingConfi = get_object_or_404(FittingConfiguration, id=id)
+        patients = Patient.objects.all()
+        hearing_aids = HearingAidModel.objects.all()
+        audiologists = CustomUser.objects.filter(is_superuser=True)
+        context = {
+            'fittingConfi': fittingConfi,
+            'patients': patients,
+            'hearing_aids': hearing_aids,
+            'audiologists': audiologists
+        }
+        return render(request, 'FitAndConfigrations/details-fitting-confugrations.html', context)
+
+    def post(self, request, id):
+        fittingConfi = get_object_or_404(FittingConfiguration, id=id)
+
+       
+        patient_id = request.POST.get('patient')
+        hearing_aid_id = request.POST.get('hearing_aid')
+        audiologist_id = request.POST.get('audiologist')
+
+        fittingConfi.patient = Patient.objects.get(id=patient_id)
+        fittingConfi.hearing_aid = HearingAidModel.objects.get(id=hearing_aid_id)
+        fittingConfi.audiologist = CustomUser.objects.get(id=audiologist_id)
+
+        gain_settings = request.POST.get('gain_settings')
+        custom_tuning = request.POST.get('custom_tuning')
+
+        # Safely parse JSON strings
+        fittingConfi.gain_settings = json.loads(gain_settings) if gain_settings else None
+        fittingConfi.custom_tuning = json.loads(custom_tuning) if custom_tuning else None
+
+        fittingConfi.compression_ratio = request.POST.get('compression_ratio') or None
+        fittingConfi.real_time_simulation = request.POST.get('real_time_simulation') == 'on'
+        fittingConfi.notes = request.POST.get('notes', '')
+
+        fittingConfi.save()
+        messages.success(request, "Fitting configuration updated successfully.")
+        return redirect('fitting_configuration_list')
+            
+        
+
+class FittingConfigurationDeleteView(View):
+    def get(self, request,id):
+        data = FittingConfiguration.objects.get(id=id)
+        data.delete()
+        messages.success(request, "Fitting configuration delete successfully.")
+        return redirect('fitting_configuration_list')

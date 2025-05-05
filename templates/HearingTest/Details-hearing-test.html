@@ -1,0 +1,188 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="wrapper">
+    <div class="page-wrapper">
+        <div class="page-content">
+            <div class="main-page-hd mb-4">
+                <div class="d-flex align-items-center">
+                    <div>
+                        <a href="{% url 'hearingtest_list' %}" class="btn btn-link pe-0">
+                            <i class="fa fa-caret-left"></i>
+                        </a>
+                    </div>
+                    <div>
+                        <h4 class="mb-0">Details Hearing Test</h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="row g-4">
+                            <!-- Patient -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="patient" class="form-label">Patient</label>
+                                    <input type="text" id="patient" name="patient" class="form-control" 
+                                           value="{{ hearing_test.patient.first_name }} {{ hearing_test.patient.last_name }}" readonly>
+                                </div>
+                            </div>
+
+                            <!-- Audiologist -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="audiologist" class="form-label">Audiologist</label>
+                                    <input type="text" id="audiologist" name="audiologist" class="form-control" 
+                                           value="{{ hearing_test.audiologist.first_name }} {{ hearing_test.audiologist.last_name }}" readonly>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="test_date" class="form-label">Test Date</label>
+                                    <input type="text" id="test_date" name="test_date" 
+                                           class="form-control" value="{{ hearing_test.test_date|date:'d M Y'}}" readonly>
+                                </div>
+                            </div> 
+
+                            {% comment %} <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="test_time" class="form-label">Test Time</label>
+                                    <input type="text" id="test_time" name="test_time" 
+                                        class="form-control" value="{{ hearing_test.test_date|date:'h:i A' }}" readonly>
+                                </div>
+                            </div> {% endcomment %}
+
+
+                            <!-- Thresholds -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="left_ear_threshold" class="form-label">Left Ear Threshold</label>
+                                    <input type="text" id="left_ear_threshold" name="left_ear_threshold" 
+                                           class="form-control" value="{{ hearing_test.left_ear_threshold }}" readonly>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="right_ear_threshold" class="form-label">Right Ear Threshold</label>
+                                    <input type="text" id="right_ear_threshold" name="right_ear_threshold" 
+                                           class="form-control" value="{{ hearing_test.right_ear_threshold }}" readonly>
+                                </div>
+                            </div>
+
+                            <!-- Frequencies -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="left_ear_frequency" class="form-label">Left Ear Frequency</label>
+                                    <input type="text" id="left_ear_frequency" name="left_ear_frequency" 
+                                           class="form-control" value="{{ hearing_test.left_ear_frequency }}" readonly>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="right_ear_frequency" class="form-label">Right Ear Frequency</label>
+                                    <input type="text" id="right_ear_frequency" name="right_ear_frequency" 
+                                           class="form-control" value="{{ hearing_test.right_ear_frequency }}" readonly>
+                                </div>
+                            </div>
+                             <!-- Min Gain -->
+                            <div class="col-md-6">
+                                <label for="min_gain" class="form-label">Min Gain (dB)</label>
+                                <input type="number" id="min_gain" name="min_gain" value="{{ hearing_test.min_gain }}" class="form-control">
+                            </div>
+
+                            <!-- Max Gain -->
+                            <div class="col-md-6">
+                                <label for="max_gain" class="form-label">Max Gain (dB)</label>
+                                <input type="number" id="max_gain" name="max_gain" value="{{ hearing_test.max_gain }}" class="form-control">
+                            </div>
+
+
+                            {% comment %} <!-- Notes -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="test_notes" class="form-label">Test Notes</label>
+                                    <textarea id="test_notes" name="test_notes" class="form-control" readonly>{{ hearing_test.test_notes }}</textarea>
+                                </div>
+                            </div> {% endcomment %}
+                            <!-- Test Notes -->
+                            <div class="col-md-12">
+                                <label for="test_notes" class="form-label">Test Notes</label>
+                                <textarea name="test_notes" class="form-control">{{ hearing_test.test_notes }}</textarea>
+                            </div>
+
+                            <!-- Chart -->
+                            <div class="col-md-12 mt-4">
+                                <div class="chart-container" style="position: relative; height:400px; width:100%">
+                                    <canvas id="audiogramChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const ctx = document.getElementById('audiogramChart').getContext('2d');
+
+    const standardFrequencies = [125, 250, 500, 1000, 2000, 4000, 8000];
+    const leftEarData = {{ left_ear_data|safe }};
+    const rightEarData = {{ right_ear_data|safe }};
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: standardFrequencies,
+            datasets: [
+                {
+                    label: 'Left Ear',
+                    data: leftEarData,
+                    borderColor: 'blue',
+                    backgroundColor: 'blue',
+                    fill: false,
+                    tension: 0.1
+                },
+                {
+                    label: 'Right Ear',
+                    data: rightEarData,
+                    borderColor: 'red',
+                    fill: false,
+                    tension: 0.1
+                }
+            ]
+            
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    reverse: true,
+                    title: {
+                        display: true,
+                        text: 'Threshold (dB HL)'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Frequency (Hz)'
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

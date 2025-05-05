@@ -1,0 +1,37 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Start page wrapper -->
+<div class="page-wrapper">
+  <div class="page-content">
+    <div class="card">
+      <div class="card-body">
+        <h4 class="mb-3">Test History for {{ patient.first_name }} {{ patient.last_name }}</h4>
+        <hr />
+
+        {% if tests %}
+          <div id="editor">
+            {% for test in tests %}
+              <div class="mb-4 p-3 border rounded shadow-sm">
+			 
+                <p><strong>Date:</strong> {{ test.test_date }}</p>
+                <p><strong>Hearing Loss Range:</strong> {{ test.hearing_loss_range }}</p>
+                <p><strong>Notes:</strong> {{ test.test_notes }}</p>
+                {% if test.audiogram_chart %}
+                  <p><strong>Audiogram Chart:</strong><br>
+                  <img src="{{ test.audiogram_chart.url }}" width="500" class="img-fluid rounded border" alt="Audiogram Chart"></p>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p>No test history available.</p>
+        {% endif %}
+        
+      </div>
+    </div>
+  </div>
+</div>
+<!-- End page wrapper -->
+{% endblock content %}

@@ -1,0 +1,192 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="wrapper">
+    <div class="page-wrapper">
+        <div class="page-content">
+            <!-- Heading -->
+            <div class="main-page-hd mb-4">
+                <div class="d-flex align-items-center">
+                    <div>
+                        <a href="{% url 'hearingtest_list' %}" class="btn btn-link pe-0"><i class="fa fa-caret-left"></i></a>
+                    </div>
+                    <div><h4 class="mb-0">Edit Hearing Test Information</h4></div>
+                </div>
+            </div>
+
+            <!-- Form Card -->
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="row g-4">
+
+                            <!-- Patient -->
+                            <div class="col-md-6">
+                                <label for="patient" class="form-label">Patient</label>
+                                <select name="patient" id="patient" class="form-select" required>
+                                    <option value="">Select Patient</option>
+                                    {% for patient in patients %}
+                                        <option value="{{ patient.id }}" {% if hearing_test.patient.id == patient.id %}selected{% endif %}>
+                                            {{ patient.first_name }} {{ patient.last_name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <!-- Audiologist -->
+                            <div class="col-md-6">
+                                <label for="audiologist" class="form-label">Audiologist</label>
+                                <select name="audiologist" id="audiologist" class="form-select">
+                                    <option value="">Select Audiologist</option>
+                                    {% for audiologist in audiologists %}
+                                        <option value="{{ audiologist.id }}" {% if hearing_test.audiologist and hearing_test.audiologist.id == audiologist.id %}selected{% endif %}>
+                                            {{ audiologist.first_name }} {{ audiologist.last_name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <!-- Thresholds -->
+                            <div class="col-md-6">
+                                <label for="left_ear_threshold" class="form-label">Left Ear Threshold (dB HL)</label>
+                                <input type="number" name="left_ear_threshold" class="form-control" value="{{ hearing_test.left_ear_threshold }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="right_ear_threshold" class="form-label">Right Ear Threshold (dB HL)</label>
+                                <input type="number" name="right_ear_threshold" class="form-control" value="{{ hearing_test.right_ear_threshold }}">
+                            </div>
+
+                            <!-- Frequencies -->
+                            <div class="col-md-6">
+                                <label for="left_ear_frequency" class="form-label">Left Ear Frequency (Hz)</label>
+                                <input type="number" name="left_ear_frequency" class="form-control" value="{{ hearing_test.left_ear_frequency }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="right_ear_frequency" class="form-label">Right Ear Frequency (Hz)</label>
+                                <input type="number" name="right_ear_frequency" class="form-control" value="{{ hearing_test.right_ear_frequency }}">
+                            </div>
+
+                             <!-- Min Gain -->
+                            <div class="col-md-6">
+                                <label for="min_gain" class="form-label">Min Gain (dB)</label>
+                                <input type="number" id="min_gain" name="min_gain" value="{{ hearing_test.min_gain }}" class="form-control">
+                            </div>
+
+                            <!-- Max Gain -->
+                            <div class="col-md-6">
+                                <label for="max_gain" class="form-label">Max Gain (dB)</label>
+                                <input type="number" id="max_gain" name="max_gain" value="{{ hearing_test.max_gain }}" class="form-control">
+                            </div>
+
+                            <!-- Test Notes -->
+                            <div class="col-md-12">
+                                <label for="test_notes" class="form-label">Test Notes</label>
+                                <textarea name="test_notes" class="form-control">{{ hearing_test.test_notes }}</textarea>
+                            </div>
+
+                            <!-- Hearing Loss Range -->
+                            <div class="col-md-6">
+                                <label for="hearing_loss_range" class="form-label">Hearing Loss Range</label>
+                                <select name="hearing_loss_range" class="form-select" disabled>
+                                    <option value="">Select Range</option>
+                                    {% for value, label in hearing_loss_choices %}
+                                        <option value="{{ value }}" {% if hearing_test.hearing_loss_range == value %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <small class="text-muted">Automatically calculated based on threshold.</small>
+                            </div>
+
+                            {% comment %} <!-- Features -->
+                            <div class="col-md-12">
+                                <label for="features" class="form-label">Features (Comma Separated)</label>
+                                <input type="text" name="features" class="form-control" value="{{ hearing_test.features|join:', ' }}">
+                            </div> {% endcomment %}
+
+                            <!-- Existing Audiogram Chart -->
+                            <div class="col-md-6">
+                                <label class="form-label">Existing Audiogram Chart</label><br>
+                                {% if hearing_test.audiogram_chart %}
+                                    <img src="{{ hearing_test.audiogram_chart.url }}" alt="Audiogram" height="250">
+                                {% else %}
+                                    <p>No chart available.</p>
+                                {% endif %}
+                            </div>
+
+                            <!-- Chart Visualization -->
+                            <div class="col-md-12 mt-4">
+                                <div class="chart-container" style="position: relative; height:400px; width:100%">
+                                    <canvas id="audiogramChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit -->
+                        <div class="mt-4 text-end">
+                            <button type="submit" class="btn btn-primary px-5">Update Hearing Test</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const ctx = document.getElementById('audiogramChart').getContext('2d');
+    const frequencies = [{{ hearing_test.left_ear_frequency|default:500 }}, {{ hearing_test.right_ear_frequency|default:1000 }}];
+    const leftThreshold = {{ hearing_test.left_ear_threshold|default:0 }};
+    const rightThreshold = {{ hearing_test.right_ear_threshold|default:0 }};
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: frequencies,
+            datasets: [
+                {
+                    label: 'Left Ear',
+                    data: [leftThreshold],
+                    borderColor: 'blue',
+                    backgroundColor: 'blue',
+                    pointRadius: 5,
+                    fill: false,
+                    tension: 0.1
+                },
+                {
+                    label: 'Right Ear',
+                    data: [rightThreshold],
+                    borderColor: 'red',
+                    backgroundColor: 'red',
+                    pointRadius: 5,
+                    fill: false,
+                    tension: 0.1
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    reverse: true,
+                    title: {
+                        display: true,
+                        text: 'Threshold (dB HL)'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Frequency (Hz)'
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

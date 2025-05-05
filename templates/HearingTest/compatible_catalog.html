@@ -1,0 +1,64 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="wrapper">
+    <div class="page-wrapper">
+        <div class="page-content">
+            <!-- Heading -->
+            <div class="main-page-hd mb-4">
+                <div class="d-flex align-items-center">
+                    <div>
+                        <a href="{% url 'hearingtest_list' %}" class="btn btn-link pe-0"><i class="fa fa-caret-left"></i></a>
+                    </div>
+                    <div><h4 class="mb-0">Compatible Hearing Aids for {{ test.patient.name }}</h4></div>
+                </div>
+            </div>
+
+            <!-- Test Information -->
+            <div class="card">
+                <div class="card-body">
+                    <h5><strong>Test Date:</strong> {{ test.test_date }}</h5>
+                    <p><strong>Hearing Loss Range:</strong> {{ test.get_hearing_loss_range_display }}</p>
+                    <p><strong>Left Ear Threshold:</strong> {{ test.left_ear_threshold }} dB</p>
+                    <p><strong>Right Ear Threshold:</strong> {{ test.right_ear_threshold }} dB</p>
+                    <p><strong>Left Ear Frequency:</strong> {{ test.left_ear_frequency }} Hz</p>
+                    <p><strong>Right Ear Frequency:</strong> {{ test.right_ear_frequency }} Hz</p>
+
+                    {% if test.test_notes %}
+                        <h3>Test Notes:</h3>
+                        <p>{{ test.test_notes }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <hr>
+
+            <!-- Compatible Hearing Aids -->
+            <h2>Compatible Hearing Aids</h2>
+
+            {% if aids %}
+                <div class="row">
+                    {% for aid in aids %}
+                        <div class="col-md-4">
+                            <div class="card">
+                                <img src="{{ aid.image.url }}" class="card-img-top" alt="Hearing Aid Image" />
+                                <div class="card-body">
+                                    <h5 class="card-title">{{ aid.name }}</h5>
+                                    <p class="card-text"><strong>Brand:</strong> {{ aid.brand }}</p>
+                                    <p class="card-text"><strong>Style:</strong> {{ aid.get_style_display }}</p>
+                                    <p class="card-text"><strong>Price:</strong> ${{ aid.price }}</p>
+                                    <p class="card-text"><strong>Description:</strong> {{ aid.description }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p>No compatible hearing aids found based on the test results.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

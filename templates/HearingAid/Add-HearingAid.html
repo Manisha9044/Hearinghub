@@ -1,0 +1,148 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="wrapper">
+    <div class="page-wrapper">
+        <div class="page-content">
+            
+            <!-- Page Heading -->
+            <div class="main-page-hd mb-4">
+                <div class="d-flex align-items-center">
+                    <div>
+                        <a href="{% url 'hearing_aid_list' %}" class="btn btn-link pe-0">
+                            <i class="fa fa-caret-left"></i>
+                        </a>
+                    </div>
+                    <div>
+                        <h4 class="mb-0">Add Hearing Aid Model</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Card -->
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="row g-4">
+
+                            <!-- Supplier Dropdown -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="supplier" class="form-label">Select Supplier</label>
+                                    <select name="supplier" id="supplier" class="form-select" required>
+                                        <option value="">-- Select Supplier --</option>
+                                        {% for supplier in supplierdata %}
+                                            <option value="{{ supplier.id }}">{{ supplier.fullname }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Model Name -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="name" class="form-label">Model Name</label>
+                                    <input type="text" name="name" id="name" class="form-control" placeholder="Enter Model Name" required>
+                                </div>
+                            </div>
+
+                            <!-- Style Dropdown -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="style" class="form-label">Style</label>
+                                    <select name="style" id="style" class="form-select" required>
+                                        <option value="">-- Select Style --</option>
+                                        <option value="BTE">Behind-the-Ear</option>
+                                        <option value="ITE">In-the-Ear</option>
+                                        <option value="CIC">Completely-in-Canal</option>
+                                        <option value="ITC">In-the-Canal</option>
+                                        <option value="RIC">Receiver-in-Canal</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Price -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="price" class="form-label">Price</label>
+                                    <input type="number" step="0.01" name="price" id="price" class="form-control" placeholder="Enter Price" required>
+                                </div>
+                            </div>
+
+                            <!-- Brand -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="brand" class="form-label">Brand</label>
+                                    <input type="text" name="brand" id="brand" class="form-control" placeholder="Enter Brand" required>
+                                </div>
+                            </div>
+
+                            <!-- Image Upload with Preview -->
+                            <div class="col-lg-4">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <div class="profile-image-circle" onclick="document.getElementById('imageInput').click()" style="cursor:pointer;">
+                                            <img src="{% static 'assets/images/defult.png' %}" alt="Image Preview" id="imagePreview" class="rounded-circle p-1 bg-primary" width="100" height="100">
+                                        </div>
+                                        <input type="file" id="imageInput" name="image" class="form-control d-none"
+                                            accept="image/*" onchange="previewImage(event, 'imagePreview')">
+                                    </div>
+                                </div>
+                            </div>
+
+                           {% comment %} <!-- Min Gain -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="min_gain" class="form-label">Min Gain</label>
+                                    <input type="number" name="min_gain" id="min_gain" class="form-control" placeholder="Enter Min Gain" min="0">
+                                </div>
+                            </div>
+
+                            <!-- Max Gain -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="max_gain" class="form-label">Max Gain</label>
+                                    <input type="number" name="max_gain" id="max_gain" class="form-control" placeholder="Enter Max Gain" min="0">
+                                </div>
+                            </div> 
+                            {% endcomment %}
+
+ 
+
+                            <!-- Description -->
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <label for="description" class="form-label">Description</label>
+                                    <textarea name="description" id="description" rows="4" class="form-control" placeholder="Enter Description"></textarea>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-4 text-end">
+                            <button type="submit" class="btn btn-primary px-5">
+                                <i class="bx bx-plus me-1"></i> Add Hearing Aid
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- JS for image preview -->
+<script>
+    function previewImage(event, previewId) {
+        const reader = new FileReader();
+        reader.onload = function() {
+            const output = document.getElementById(previewId);
+            output.src = reader.result;
+        };
+        reader.readAsDataURL(event.target.files[0]);
+    }
+</script>
+{% endblock content %}

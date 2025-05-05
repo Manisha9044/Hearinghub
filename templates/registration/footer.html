@@ -1,0 +1,53 @@
+{% load static %}
+<!--start overlay-->
+<div class="overlay toggle-icon"></div>
+
+<!--end overlay-->
+<!--Start Back To Top Button-->
+  <a href="javaScript:;" class="back-to-top"><i class='bx bxs-up-arrow-alt'></i></a>
+<!--End Back To Top Button-->
+<footer class="page-footer">
+    <p class="mb-0">Copyright © 2025. All right reserved to Hearcare.</p>
+</footer>
+</div>
+<!--end wrapper-->
+
+
+
+
+
+
+<!-- Bootstrap JS -->
+
+<script src="{% static 'assets/js/bootstrap.bundle.min.js' %}"></script>
+<!--plugins-->
+<script src="{% static 'assets/js/jquery.min.js' %}"></script>
+<script src="{% static 'assets/plugins/simplebar/js/simplebar.min.js' %}"></script>
+<script src="{% static 'assets/plugins/metismenu/js/metisMenu.min.js' %}"></script>
+<script src="{% static 'assets/plugins/perfect-scrollbar/js/perfect-scrollbar.js' %}"></script>
+<script src="{% static 'assets/plugins/vectormap/jquery-jvectormap-2.0.2.min.js' %}"></script>
+<script src="{% static 'assets/plugins/vectormap/jquery-jvectormap-world-mill-en.js' %}"></script>
+<script src="{% static 'assets/plugins/chartjs/js/chart.js' %}"></script>
+<script src="{% static 'assets/js/index.js' %}"></script>
+
+<!-- app JS -->
+<script src="{% static 'assets/js/app.js' %}"></script>
+<script>
+new PerfectScrollbar(".app-container")
+</script>
+
+<script>
+  {% if messages %}
+    {% for message in messages %}
+      Swal.fire({
+        icon: "{% if message.tags == 'success' %}success{% elif message.tags == 'error' %}error{% else %}info{% endif %}",
+        title: "{{ message }}",
+        confirmButtonColor: '#3085d6'
+      });
+    {% endfor %}
+  {% endif %}
+</script>
+		
+</body>
+
+</html>

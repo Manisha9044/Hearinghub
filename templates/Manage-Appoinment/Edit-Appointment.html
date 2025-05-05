@@ -1,0 +1,128 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Wrapper -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<style>
+    .flatpickr-day.sunday {
+        color: red !important;
+    }
+</style> 
+<div class="wrapper">
+    <div class="page-wrapper">
+        <div class="page-content">
+            
+            <!-- Page Heading -->
+            <div class="main-page-hd mb-4">
+                <div class="d-flex align-items-center">
+                    <div>
+                        <a href="{% url 'appointment_list' %}" class="btn btn-link pe-0">
+                            <i class="fa fa-caret-left"></i>
+                        </a>
+                    </div>
+                    <!-- Title -->
+                    <div>
+                        <h4 class="mb-0">Edit Patient Appointment</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Appointment Form Card -->
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="row g-4">
+         
+                            <!-- Patient Selection -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="patient" class="form-label">Patient</label>
+                                    <select name="patient" id="patient" class="form-control" required>
+                                        <option value="" disabled>Select a patient</option>
+                                        {% for patient in patients %}
+                                            <option value="{{ patient.id }}" {% if patient.id == appointdata.patient.id %}selected{% endif %}>
+                                                {{ patient.first_name }} {{ patient.last_name }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Appointment Date -->
+                          
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="appointment_date" class="form-label">Appointment Date</label>
+                                    <input type="date" id="appointment_date" name="appointment_date"
+                                           class="form-control" value="{{ appointdata.appointment_date|date:'Y-m-d' }}" required>
+                                </div>
+                            </div>
+                            
+
+                            <!-- Reason for Appointment -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="reason" class="form-label">Reason</label>
+                                    <input type="text" id="reason" name="reason" class="form-control" 
+                                           placeholder="Enter Reason for Appointment" value="{{ appointdata.reason }}" required>
+                                </div>
+                            </div>
+
+                            <!-- Status -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="status" class="form-label">Status</label>
+                                    <select name="status" id="status" class="form-control" required>
+                                        <option value="pending" {% if appointdata.status == 'pending' %}selected{% endif %}>Pending</option>
+                                        <option value="completed" {% if appointdata.status == 'completed' %}selected{% endif %}>Completed</option>
+                                        <option value="canceled" {% if appointdata.status == 'canceled' %}selected{% endif %}>Canceled</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Notes -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="notes" class="form-label">Notes</label>
+                                    <textarea id="notes" name="notes" class="form-control" placeholder="Enter any additional notes">{{ appointdata.notes }}</textarea>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-4 text-end">
+                            <button type="submit" class="btn btn-primary px-5">
+                                Edit Appointment
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Flatpickr JS -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    flatpickr("#appointment_date", {
+        dateFormat: "Y-m-d",
+        minDate: "today",
+        onDayCreate: function(dObj, dStr, fp, dayElem) {
+            const date = dayElem.dateObj;
+            if (date.getDay() === 0) {
+                dayElem.classList.add("sunday");
+            }
+        },
+        disable: [
+            function(date) {
+                return (date.getDay() === 0); // Disable Sundays
+            }
+        ]
+    });
+</script>
+{% endblock content %}

@@ -1,0 +1,17 @@
+<h2>Recommended Hearing Aids for {{ hearing_test.patient.name }}</h2>
+
+{% if recommended_aids %}
+    <ul>
+    {% for model in recommended_aids %}
+        <li>
+            <strong>{{ model.brand }} - {{ model.name }}</strong><br>
+            Style: {{ model.get_style_display }}<br>
+            Price: ${{ model.price }}<br>
+            Gain Range: {{ model.min_gain }} - {{ model.max_gain }}<br>
+            <img src="{{ model.image.url }}" width="100">
+        </li>
+    {% endfor %}
+    </ul>
+{% else %}
+    <p>No compatible hearing aids found for this hearing test.</p>
+{% endif %}

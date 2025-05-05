@@ -1,0 +1,132 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<style>
+    .flatpickr-day.sunday {
+        color: red !important;
+    }
+</style>
+
+<div class="wrapper">
+    <div class="page-wrapper">
+        <div class="page-content">
+            
+            <div class="main-page-hd mb-4">
+                <div class="d-flex align-items-center">
+                    <div>
+                        <a href="{% url 'appointment_list' %}" class="btn btn-link pe-0">
+                            <i class="fa fa-caret-left"></i>
+                        </a>
+                    </div>
+                    <div>
+                        <h4 class="mb-0">Add Patient Appointment</h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="row g-4">
+
+                            <!-- Patient Selection -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="patient" class="form-label">Patient</label>
+                                    <select name="patient" id="patient" class="form-control" required>
+                                        <option value="" disabled selected>Select a patient</option>
+                                        {% for patient in patients %}
+                                            <option value="{{ patient.id }}">{{ patient.first_name }} {{ patient.last_name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <input type="hidden" name="appointment_no" value="{{ appointment_no }}">
+
+                            <!-- Appointment Date -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="appointment_date" class="form-label">Appointment Date</label>
+                                    <input type="date" id="appointment_date" name="appointment_date"
+                                           class="form-control" placeholder="Select appointment date" required>
+                                </div>
+                            </div>
+
+                            <!-- Reason -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="reason" class="form-label">Reason</label>
+                                    <input type="text" id="reason" name="reason" class="form-control" 
+                                           placeholder="Enter Reason for Appointment" required>
+                                </div>
+                            </div>
+
+                            <!-- Status -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="status" class="form-label">Status</label>
+                                    <select name="status" id="status" class="form-control" required>
+                                        <option value="pending">Pending</option>
+                                        <option value="completed">Completed</option>
+                                        <option value="canceled">Canceled</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Notes -->
+                            {% comment %} <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="notes" class="form-label">Notes</label>
+                                    <textarea id="notes" name="notes" class="form-control"
+                                              placeholder="Enter any additional notes"></textarea>
+                                </div>
+                            </div> {% endcomment %}
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="notes" class="form-label">Notes</label>
+                                    <input type="text" id="notes" name="notes" class="form-control" 
+                                           placeholder="Enter notes for Appointment" required>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-4 text-end">
+                            <button type="submit" class="btn btn-primary px-5">
+                                <i class="bx bx-plus me-1"></i> Add Appointment
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Flatpickr JS -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    flatpickr("#appointment_date", {
+        dateFormat: "Y-m-d",
+        minDate: "today",
+        onDayCreate: function(dObj, dStr, fp, dayElem) {
+            const date = dayElem.dateObj;
+            if (date.getDay() === 0) {
+                dayElem.classList.add("sunday");
+            }
+        },
+        disable: [
+            function(date) {
+                return (date.getDay() === 0); // Disable Sundays
+            }
+        ]
+    });
+</script>
+{% endblock content %}

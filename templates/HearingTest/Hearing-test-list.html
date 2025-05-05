@@ -1,0 +1,125 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="wrapper">
+    <div class="page-wrapper">
+        <div class="page-content">
+            <div class="main-page-hd mb-3">
+                <div class="overview-wrap d-flex justify-content-between align-items-center">
+                    <h4 class="title-1">Hearing Test List</h4>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'add_hearingTest' %}" class="btn btn-primary">
+                            <i class="zmdi zmdi-plus"></i> Add New Test
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <hr/>
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-borderless table-striped" id="mytable4">
+                            <thead>
+                                <tr>
+                                    <th>Sr No</th>
+                                    <th>Patient Name</th>
+                                    <th>Audiologist Name</th>
+                                    <th>Test Date/Time</th>
+                                    <th>View</th>
+                                    <th>Audiogram Chart</th>
+                                    <th>compatible</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for test in hearingtestdata %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ test.patient.first_name }} {{ test.patient.last_name }}</td>
+                                    <td>{% if test.audiologist %}{{ test.audiologist.first_name }}{% else %}N/A{% endif %}</td>
+                                    <td>{{ test.test_date|date:"d M Y, H:i" }}</td>
+                                    <td>
+                                        <a href="{% url 'details_hearing_test' test.id %}">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                    <td>
+                                        {% if test.audiogram_chart %}
+                                            <div class="btn-group" role="group">
+                                                <button type="button" class="btn btn-sm btn-primary view-chart" 
+                                                    data-bs-toggle="modal" data-bs-target="#chartModal"
+                                                    data-chart-url="{{ test.audiogram_chart.url }}">
+                                                    <i class="fas fa-chart-line"></i> View
+                                                </button>
+                                            </div>
+                                        {% else %}
+                                            N/A
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'compatible_catalog' test.id %}">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'edit_hearing_test' test.id %}" class="text-primary">
+                                            <i class="fas fa-edit text-warning"></i>
+                                        </a> |
+                                        <a href="{% url 'delete_hearing_test' test.id %}" 
+                                           onclick="return confirm('Are you sure you want to delete this test?');"
+                                           class="text-primary">
+                                            <i class="fas fa-trash-alt text-danger"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart Modal -->
+            <div class="modal fade" id="chartModal" tabindex="-1" aria-labelledby="chartModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="chartModalLabel">Audiogram Chart</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body text-center">
+                            <img id="modalChartImage" src="" class="img-fluid" alt="Audiogram Chart">
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            <a id="downloadChartLink" href="#" download class="btn btn-primary">
+                                <i class="fas fa-download"></i> Download
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle chart view buttons
+    const viewChartButtons = document.querySelectorAll('.view-chart');
+    const modalChartImage = document.getElementById('modalChartImage');
+    const downloadChartLink = document.getElementById('downloadChartLink');
+    
+    viewChartButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const chartUrl = this.getAttribute('data-chart-url');
+            modalChartImage.src = chartUrl;
+            downloadChartLink.href = chartUrl;
+            downloadChartLink.download = chartUrl.split('/').pop();
+        });
+    });
+});
+</script>
+{% endblock content %}

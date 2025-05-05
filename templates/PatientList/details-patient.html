@@ -1,0 +1,259 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block content %}
+
+
+<div class="wrapper">
+    <div class="page-wrapper">
+        <div class="page-content">
+
+            <div class="main-page-hd mb-4">
+                <div class="d-flex align-items-center">
+                
+                    <div>
+                        <a href="{% url 'patient_list' %}" class="btn btn-link pe-0">
+                            <i class="fa fa-caret-left"></i>
+                        </a>
+                    </div>
+                    
+                
+                    <div>
+                        <h4 class="mb-0"> Patient Details</h4>
+                    </div>
+                </div>
+            </div>
+        
+
+            <ul class="nav nav-pills mb-4" id="pills-tab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="pills-info-tab" data-bs-toggle="pill" data-bs-target="#pills-info" type="button" role="tab">Patient Info</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="pills-history-tab" data-bs-toggle="pill" data-bs-target="#pills-history" type="button" role="tab">Test History</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="pills-hearing-tab" data-bs-toggle="pill" data-bs-target="#pills-hearing" type="button" role="tab">Hearing Tests Results</button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="pills-tabContent">
+            <!-- Patient Info Tab -->
+            <div class="tab-pane fade show active" id="pills-info" role="tabpanel">
+                <!-- Include the whole first card (Patient Info) here -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                       <form method="POST">
+                        {% csrf_token %}
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="first_name" class="form-label">First Name</label>
+                                    <input type="text" id="first_name" name="first_name" 
+                                           value="{{ Patientdata.first_name }}" class="form-control" 
+                                           readonly placeholder="Enter First Name" required>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="last_name" class="form-label">Last Name</label>
+                                    <input type="text" id="last_name" name="last_name" 
+                                           value="{{ Patientdata.last_name }}" class="form-control" 
+                                           readonly placeholder="Enter Last Name" required>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="date_of_birth" class="form-label">Date of Birth</label>
+                                    <input type="date" id="date_of_birth" name="date_of_birth" 
+                                           value="{{ Patientdata.date_of_birth|date:'Y-m-d' }}" 
+                                           class="form-control" readonly>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="gender" class="form-label">Gender</label>
+                                    <input type="text" id="gender" name="gender" 
+                                           class="form-control" value="{{ Patientdata.gender }}" readonly>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="phone" class="form-label">Phone Number</label>
+                                    <input type="tel" id="phone" name="phone" 
+                                           class="form-control" placeholder="Enter Phone Number"
+                                           value="{{ Patientdata.user.phone_number }}" readonly
+                                           maxlength="10" minlength="10" pattern="\d{10}"
+                                           title="Enter a valid 10-digit phone number">
+                                    <div class="invalid-feedback">
+                                        Please enter a valid 10-digit phone number.
+                                    </div>
+                                </div>
+                            </div>
+							
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="user_email" class="form-label">Email</label>
+                                    <input type="email" id="user_email" name="user_email" 
+                                           class="form-control" value="{{ Patientdata.user.email }}" readonly>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="address" class="form-label">Address</label>
+                                    <input type="text" id="address" name="address" 
+                                           class="form-control" value="{{ Patientdata.address }}" 
+                                           placeholder="Enter Address" readonly>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="city" class="form-label">City</label>
+                                    <input type="text" id="city" name="city" 
+                                           class="form-control" value="{{ Patientdata.city }}" 
+                                           placeholder="Enter City" readonly>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="state" class="form-label">State</label>
+                                    <input type="text" id="state" name="state" 
+                                           class="form-control" value="{{ Patientdata.state }}" 
+                                           placeholder="Enter State" readonly>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="country" class="form-label">Country</label>
+                                    <input type="text" id="country" name="country" 
+                                           class="form-control" value="{{ Patientdata.country }}" 
+                                           placeholder="Enter Country" readonly>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Test History Tab -->
+            <div class="tab-pane fade" id="pills-history" role="tabpanel">
+                <!-- Include your Test History card here -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Patient History</h5>
+                    </div>
+                    <div class="card-body">
+                       {% if tests %}
+                        <div id="editor">
+                            {% for test in tests %}
+                                <div class="mb-4 p-3 border rounded shadow-sm">
+                                    <p><strong>First Name:</strong> {{ test.patient.first_name }}</p>
+                                    <p><strong>Last Name:</strong> {{ test.patient.last_name }}</p>
+
+                                    <p><strong>Date of Birth:</strong> {{ test.patient.date_of_birth }}</p>
+                                    <p><strong>Gender:</strong> {{ test.patient.gender }}</p>
+                                    <p><strong>Address:</strong> {{ test.patient.address }}</p>
+                                    <p><strong>Phone Number:</strong> {{ test.patient.user.phone_number }}</p>
+                                    <p><strong>Email:</strong> {{ test.patient.user.email }}</p>
+
+                                    <p><strong>Audiologist:</strong>{{ test.audiologist.first_name }} {{ test.audiologist.last_name }}</p>
+
+                                    <p><strong>Date:</strong> {{ test.test_date }}</p>
+
+                                    <p><strong>left_ear_threshold:</strong> {{ test.left_ear_threshold }}(db)</p>
+                                    <p><strong>right_ear_threshold:</strong> {{ test.right_ear_threshold }}(db)</p>
+                                    <p><strong>left_ear_frequency:</strong> {{ test.left_ear_frequency }}(Hz)</p>
+                                    <p><strong>right_ear_frequency:</strong> {{ test.right_ear_frequency }}(Hz)</p>
+                                    
+                                    <p><strong>Hearing Loss Range:</strong> {{ test.hearing_loss_range }}</p>
+                                    <p><strong>Notes:</strong> {{ test.test_notes }}</p>
+                                    {% if test.audiogram_chart %}
+                                        <p><strong>Audiogram Chart:</strong><br>
+                                            <img src="{{ test.audiogram_chart.url }}" width="500" 
+                                                 class="img-fluid rounded border" alt="Audiogram Chart">
+                                        </p>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p>No test history available.</p>
+                    {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hearing Tests Tab -->
+            <div class="tab-pane fade" id="pills-hearing" role="tabpanel">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Hearing Test Results</h5>
+                    </div>
+                    <div class="card-body">
+                       
+                    {% comment %} {% if hearing_tests %} {% endcomment %}
+                        <div id="editor">
+                            {% comment %} {% for test in hearing_tests %} {% endcomment %}
+                                <div class="mb-4 p-3 border rounded shadow-sm">
+
+                                <p><strong>First Name:</strong> {{ hearing_tests.patient.first_name }}</p>
+                                    <p><strong>Last Name:</strong> {{ hearing_tests.patient.last_name }}</p>
+
+                                    <p><strong>Date of Birth:</strong> {{ hearing_tests.patient.date_of_birth }}</p>
+                                    <p><strong>Gender:</strong> {{ hearing_tests.patient.gender }}</p>
+                                    <p><strong>Address:</strong> {{ hearing_tests.patient.address }}</p>
+                                    <p><strong>Phone Number:</strong> {{ hearing_tests.patient.user.phone_number }}</p>
+                                    <p><strong>Email:</strong> {{ hearing_tests.patient.user.email }}</p>
+
+                                    <p><strong>Audiologist:</strong>{{ hearing_tests.audiologist.first_name }} {{ test.audiologist.last_name }}</p>
+                                    <p><strong>Date:</strong> {{ hearing_tests.test_date }}</p>
+                                    <p><strong>Left Threshold:</strong> {{ hearing_tests.left_ear_threshold }}</p>
+                                    <p><strong>Right Threshold:</strong> {{ hearing_tests.right_ear_threshold }}</p>
+                                    <p><strong>Left Frequency:</strong> {{ hearing_tests.left_ear_frequency }}</p>
+                                    <p><strong>Right Frequency:</strong> {{ hearing_tests.right_ear_frequency }}</p>
+                                    <p><strong>Min Gain:</strong> {{ hearing_tests.min_gain }}</p>
+                                    <p><strong>Max Gain:</strong> {{ hearing_tests.max_gain }}</p>
+                                    <p><strong>Hearing Loss Range:</strong> {{ hearing_tests.hearing_loss_range }}</p>
+                                    
+                                    <p><strong>Audiogram Chart:</strong></p>
+                                    
+                                    {% if hearing_tests.audiogram_chart %}
+                                        <img src="{{ hearing_tests.audiogram_chart.url }}" alt="Audiogram" width="400">
+                                    {% endif %}
+                                </div>
+                            {% comment %} {% endfor %} {% endcomment %}
+                        </div>
+                    {% comment %} {% else %}
+                        <p>No hearing tests found for this patient.</p>
+                    {% endif %} {% endcomment %}
+                
+                    </div>
+                </div>
+            </div>
+        </div>
+            
+
+
+           
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const phoneInput = document.getElementById('phone');
+    phoneInput.addEventListener('input', function () {
+        this.value = this.value.replace(/\D/g, '').slice(0, 10);
+    });
+});
+</script>
+{% endblock content %}
