@@ -146,8 +146,8 @@
                                     <th>patient Name</th>
                                     <th>Audiologist</th>
                                     <th>Scheduled Date</th>
-                                    <th>Notes</th>
                                     <th>Reason</th>
+                                    <th>Notes</th>
                                     <th>Is Complated</th>
                                     <th>Action</th>
                                 </tr>
@@ -158,11 +158,11 @@
                                     <td>{{ forloop.counter }}</td>
                                     <td>{{ data.patient.first_name }} {{ data.patient.last_name }}</td>
                                     <td>{{ data.audiologist.first_name }} {{ data.audiologist.last_name }}</td>
-                                    <td>{{data.hearing_aid.name}}
-                                    <td> <a href="{% url 'fitting_data_confi_details' data.id %}">
-                                           <i class="fas fa-eye"></i>
-                                        </a></td>
-                                     <td>{{ data.configuration_date }}</td>
+                                    <td>{{data.scheduled_date}}</td>
+                                    <td>{{ data.reason }}</td>
+                                    <td> {{data.notes}}</td>
+                                    <td>{{ data.Reason }}</td>
+
                                     
                                     
                                     <td>

@@ -1,0 +1,95 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="wrapper">
+    <div class="page-wrapper">
+        <div class="page-content">
+
+            <!-- Page Heading -->
+            <div class="main-page-hd mb-4">
+                <div class="d-flex align-items-center">
+                    <div>
+                        <a href="{% url 'fitting_configuration_list' %}" class="btn btn-link pe-0">
+                            <i class="fa fa-caret-left"></i>
+                        </a>
+                    </div>
+                    <div>
+                        <h4 class="mb-0">Add Follow-Up & Reminder</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Card -->
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="row g-4">
+                            
+                            <!-- Patient -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="patient" class="form-label">Select Patient</label>
+                                    <select class="form-select" name="patient" id="patient" required>
+                                        <option value="" selected disabled>-- Select Patient --</option>
+                                        {% for patient in patients %}
+                                            <option value="{{ patient.id }}">{{ patient.first_name }} {{ patient.last_name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Audiologist -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="audiologist" class="form-label">Select Audiologist</label>
+                                    <select class="form-select" name="audiologist" id="audiologist">
+                                        <option value="" selected disabled>-- Select Audiologist --</option>
+                                        {% for aud in audiologists %}
+                                            <option value="{{ aud.id }}">{{ aud.first_name }} {{ aud.last_name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Scheduled Date -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="scheduled_date" class="form-label">Scheduled Date</label>
+                                    <input type="date" name="scheduled_date" id="scheduled_date" required class="form-control">
+                                </div>
+                            </div>
+
+                            <!-- Reason -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="reason" class="form-label">Reason</label>
+                                    <input type="text" name="reason" id="reason" placeholder="Enter reason (optional)" class="form-control">
+                                </div>
+                            </div>
+
+                            <!-- Notes -->
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label for="notes" class="form-label">Notes</label>
+                                    <textarea name="notes" id="notes" class="form-control" rows="3" placeholder="Add any additional notes here..."></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="mt-4 text-end">
+                                <button type="submit" class="btn btn-primary px-5">
+                                    <i class="zmdi zmdi-plus me-1"></i> Add Follow-Up
+                                </button>
+                            </div>
+
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

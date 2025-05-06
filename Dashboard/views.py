@@ -1399,13 +1399,12 @@ class CompatibleHearingAidsView(View):
         compatible = []
         if test:
             compatible = [aid for aid in aids if is_compatible(aid, test)]
-            print(compatible,'hfdjkhdg')
+            print(compatible)
 
         return render(request, 'HearingTest/compatible_catalog.html', {
             'aids': compatible,
             'patient': patient,
         })
-    
 
 class FollowUpReminderList(View):
     def get(self,request):
@@ -1413,7 +1412,38 @@ class FollowUpReminderList(View):
         return render(request,'FollowUpReminder/followup_list.html',
                       {'Reminderdata':Reminderdata,'active9':'active'}) 
 
-
 class AddFollowUpReminder(View):
-    def get(self,request):
-        return render(request,'FollowUpReminder/followup_add.html')       
+    def get(self, request):
+        patients = Patient.objects.all()
+        audiologists = CustomUser.objects.filter(is_superuser=True)
+        return render(request, 'FollowUpReminder/followup_add.html', {
+            'patients': patients,
+            'audiologists': audiologists
+        })
+
+    def post(self, request):
+        patient_id = request.POST.get('patient')
+        audiologist_id = request.POST.get('audiologist')
+        scheduled_date = request.POST.get('scheduled_date')
+        notes = request.POST.get('notes', '')
+        reason = request.POST.get('reason', '')
+
+        if not patient_id or not scheduled_date:
+            messages.error(request, "Patient and Scheduled Date are required.")
+            return redirect('add_followup_reminder')  
+
+        
+        patient = Patient.objects.get(id=patient_id)
+        audiologist = CustomUser.objects.get(id=audiologist_id) if audiologist_id else None
+
+        FollowUpReminder.objects.create(
+            patient=patient,
+            audiologist=audiologist,
+            scheduled_date=scheduled_date,
+            notes=notes,
+            reason=reason
+        )
+        messages.success(request, "Follow-up reminder added successfully.")
+        return redirect('followup_reminder_list')  
+        
+        

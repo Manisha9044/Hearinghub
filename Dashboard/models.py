@@ -202,23 +202,18 @@ class FittingReport(models.Model):
     recommendations = models.TextField(blank=True)
     created_at = models.DateField(auto_now_add=True)
     
-
-
 class FollowUpReminder(models.Model):
     patient = models.ForeignKey(Patient, on_delete=models.CASCADE, related_name='followups')
     audiologist = models.ForeignKey(CustomUser, on_delete=models.CASCADE,null=True, related_name='scheduled_followups')  
     scheduled_date = models.DateField()
     notes = models.TextField()
     reason = models.CharField(max_length=255,blank=True)
-    is_complated = models.BooleanField(default=False)
+    is_completed = models.BooleanField(default=False)
     created_at = models.DateField(auto_now_add=True)
-
-
 
 class HearingAidPerformanceLog(models.Model):
     hearing_aid = models.ForeignKey(HearingAidModel, on_delete=models.CASCADE, related_name='performance_logs')
     patient = models.ForeignKey(Patient, on_delete=models.CASCADE, related_name='performance_logs')
-    
     log_date = models.DateTimeField(default=timezone.now)
     battery_level = models.IntegerField(null=True, blank=True, help_text="Battery level in %")
     volume_adjustments = models.IntegerField(default=0, help_text="Number of manual volume changes")
