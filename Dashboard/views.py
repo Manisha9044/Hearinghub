@@ -132,6 +132,7 @@ class AddPatient(View):
         city = request.POST.get('city', '').strip()
         state = request.POST.get('state', '').strip()
         country = request.POST.get('country', '').strip()
+        patient_genid = self.generate_patient_genid()
 
         if CustomUser.objects.filter(email=email).exists():
             messages.error(request, 'Email already exists!')
@@ -158,7 +159,8 @@ class AddPatient(View):
                 address=address,
                 city=city,
                 state=state,
-                country=country
+                country=country,
+                patient_genid=patient_genid
             )
 
             messages.success(request, 'Patient added successfully!')
@@ -167,6 +169,13 @@ class AddPatient(View):
         except Exception as e:
             messages.error(request, f'An error occurred: {str(e)}')
             return redirect('add_patient')
+    def generate_patient_genid(self):
+        prefix = "PAT"
+        while True:
+            random_str = ''.join(random.choices(string.digits, k=11))
+            patient_genid = f"{prefix}{random_str}"
+            if not Patient.objects.filter(patient_genid=patient_genid).exists():
+                return patient_genid
 
 class EditPatient(View):
     def get(self,request,id):
@@ -262,28 +271,43 @@ class PatientDetailCombinedView(View):
 
         messages.success(request, 'Patient data edited successfully!')
         return redirect('patient_list')
-
-
- 
     
-class PatientExportView(View):  
+class PatientExportView(View):
     def get(self, request):
         patients = Patient.objects.all().order_by('-user')
-        template_path = 'PatientList/patient_pdf_template.html'  # Create this HTML file in your templates folder
-        context = {'patients': patients}
+        test_reports = HearingTest.objects.select_related('patient')
+        fit_configs = FittingConfiguration.objects.select_related('patient')
         
-        # Render HTML
+        patient_reports = {}
+        for report in test_reports:
+            patient_reports.setdefault(report.patient.id, []).append(report)
+
+        # Group fitting configurations by patient ID
+        patient_fittings = {}
+        for fit in fit_configs:
+            patient_fittings.setdefault(fit.patient.id, []).append(fit)
+
+        # Prepare the context for rendering the PDF
+        context = {
+            'patients': patients,
+            'patient_reports': patient_reports,
+            'patient_fittings': patient_fittings
+        }
+
+        # Load the HTML template for the PDF
+        template_path = 'PatientList/patient_pdf_template.html'
         template = get_template(template_path)
         html = template.render(context)
-        
-        # Generate PDF
+
         response = HttpResponse(content_type='application/pdf')
         response['Content-Disposition'] = 'attachment; filename="Patientstatus.pdf"'
+
         pisa_status = pisa.CreatePDF(html, dest=response)
-        
+
         if pisa_status.err:
-            return HttpResponse('Error while generating PDF: <pre>' + html + '</pre>')
-        return response    
+            return HttpResponse(f'Error generating PDF: <pre>{html}</pre>')
+        return response
+
 
 class AppointmentList(View):
     def get(self,request):
@@ -319,7 +343,7 @@ class AddAppointment(View):
     def generate_appointment_no(self):
         prefix = "APT"
         while True:
-            random_str = ''.join(random.choices(string.digits, k=3))
+            random_str = ''.join(random.choices(string.digits, k=11))
             appointment_no = f"{prefix}{random_str}"
             if not Appointment.objects.filter(appointment_no=appointment_no).exists():
                 return appointment_no
@@ -1127,7 +1151,7 @@ class FittingConfigurationList(View):
         return render(request,'FitAndConfigrations/fittinglist.html',{'fittingdata':fittingdata,'active7':'active'})
 
 
-
+   
 class FittingConfigurationCreateView(View):
     def get(self, request):
         patients = Patient.objects.all()
@@ -1137,7 +1161,8 @@ class FittingConfigurationCreateView(View):
         context = {
             'patients': patients,
             'hearing_aids': hearing_aids,
-            'audiologists': audiologists
+            'audiologists': audiologists,
+            'active7':'active'
         }
         return render(request, 'FitAndConfigrations/add_fitting_configuration.html', context)
 
@@ -1147,10 +1172,8 @@ class FittingConfigurationCreateView(View):
             hearing_aid_id = request.POST.get('hearing_aid')
             audiologist_id = request.POST.get('audiologist')
 
-            gain_settings = request.POST.get('gain_settings')  # JSON string
-            compression_ratio = request.POST.get('compression_ratio')
-            custom_tuning = request.POST.get('custom_tuning')  # JSON string
-            real_time_simulation = request.POST.get('real_time_simulation') == 'on'
+            frequency = request.POST.get('frequency')  
+            gain = request.POST.get('gain')
             notes = request.POST.get('notes', '')
             
 
@@ -1162,12 +1185,9 @@ class FittingConfigurationCreateView(View):
                 patient=patient,
                 hearing_aid=hearing_aid,
                 audiologist=audiologist,
-                gain_settings=json.loads(gain_settings) if gain_settings else {},
-                compression_ratio=compression_ratio or None,
-                custom_tuning=json.loads(custom_tuning) if custom_tuning else {},
-                real_time_simulation=real_time_simulation,
+                frequency=frequency,
+                gain=gain,
                 notes=notes,
-               
             )
 
             messages.success(request, "Fitting configuration saved successfully.")
@@ -1186,7 +1206,8 @@ class FittingConfigurationupdateView(View):
             'fittingConfi': fittingConfi,
             'patients': patients,
             'hearing_aids': hearing_aids,
-            'audiologists': audiologists
+            'audiologists': audiologists,
+            'active7':'active'
         }
         return render(request, 'FitAndConfigrations/edit-fitting-confugrations.html', context)
 
@@ -1196,45 +1217,21 @@ class FittingConfigurationupdateView(View):
         patient_id = request.POST.get('patient')
         hearing_aid_id = request.POST.get('hearing_aid')
         audiologist_id = request.POST.get('audiologist')
-
-        gain_settings = request.POST.get('gain_settings')
-        custom_tuning = request.POST.get('custom_tuning')
-
-
-        try:
-            gain_data = json.loads(gain_settings) if gain_settings else None
-            tuning_data = json.loads(custom_tuning) if custom_tuning else None
-        except json.JSONDecodeError:
-            patients = Patient.objects.all()
-            hearing_aids = HearingAidModel.objects.all()
-            audiologists = CustomUser.objects.filter(is_superuser=True)
-            context = {
-                'fittingConfi': fittingConfi,
-                'patients': patients,
-                'hearing_aids': hearing_aids,
-                'audiologists': audiologists,
-                'json_error': "Enter valid JSON in Gain Settings or Custom Tuning"
-            }
-            messages.error(request, "Invalid JSON format. Please correct and try again.")
-            return render(request, 'FitAndConfigrations/edit-fitting-confugrations.html', context)
-
-        # Assign relationships (safe, assuming IDs are valid)
+        gain = request.POST.get('gain')
+        frequency = request.POST.get('frequency')
         fittingConfi.patient = Patient.objects.get(id=patient_id)
         fittingConfi.hearing_aid = HearingAidModel.objects.get(id=hearing_aid_id)
         fittingConfi.audiologist = CustomUser.objects.get(id=audiologist_id)
 
-        # Assign validated JSON and other fields
-        fittingConfi.gain_settings = gain_data
-        fittingConfi.custom_tuning = tuning_data
-        fittingConfi.compression_ratio = request.POST.get('compression_ratio') or None
-        fittingConfi.real_time_simulation = request.POST.get('real_time_simulation') == 'on'
+        
+        fittingConfi.gain = gain
+        fittingConfi.frequency = frequency
         fittingConfi.notes = request.POST.get('notes', '')
 
         fittingConfi.save()
         messages.success(request, "Fitting configuration updated successfully.")
         return redirect('fitting_configuration_list')
-
-
+    
 class FittingConfigurationDetails(View):
     def get(self, request, id):
         fittingConfi = get_object_or_404(FittingConfiguration, id=id)
@@ -1245,42 +1242,178 @@ class FittingConfigurationDetails(View):
             'fittingConfi': fittingConfi,
             'patients': patients,
             'hearing_aids': hearing_aids,
-            'audiologists': audiologists
+            'audiologists': audiologists,
+            
         }
         return render(request, 'FitAndConfigrations/details-fitting-confugrations.html', context)
 
     def post(self, request, id):
         fittingConfi = get_object_or_404(FittingConfiguration, id=id)
 
-       
         patient_id = request.POST.get('patient')
         hearing_aid_id = request.POST.get('hearing_aid')
         audiologist_id = request.POST.get('audiologist')
-
+        gain = request.POST.get('gain')
+        frequency = request.POST.get('frequency')
         fittingConfi.patient = Patient.objects.get(id=patient_id)
         fittingConfi.hearing_aid = HearingAidModel.objects.get(id=hearing_aid_id)
         fittingConfi.audiologist = CustomUser.objects.get(id=audiologist_id)
 
-        gain_settings = request.POST.get('gain_settings')
-        custom_tuning = request.POST.get('custom_tuning')
-
-        # Safely parse JSON strings
-        fittingConfi.gain_settings = json.loads(gain_settings) if gain_settings else None
-        fittingConfi.custom_tuning = json.loads(custom_tuning) if custom_tuning else None
-
-        fittingConfi.compression_ratio = request.POST.get('compression_ratio') or None
-        fittingConfi.real_time_simulation = request.POST.get('real_time_simulation') == 'on'
+        
+        fittingConfi.gain = gain
+        fittingConfi.frequency = frequency
         fittingConfi.notes = request.POST.get('notes', '')
 
         fittingConfi.save()
         messages.success(request, "Fitting configuration updated successfully.")
         return redirect('fitting_configuration_list')
             
-        
-
 class FittingConfigurationDeleteView(View):
     def get(self, request,id):
         data = FittingConfiguration.objects.get(id=id)
         data.delete()
         messages.success(request, "Fitting configuration delete successfully.")
         return redirect('fitting_configuration_list')
+
+class RealTimeSimulationList(View):
+    def get(self,request):
+        simulationdata = RealTimeSimulation.objects.all()
+        return render(request,'RealTimeSimulation/list-realtime.html',
+                      {'simulationdata':simulationdata,'active8':'active'})
+    
+class AddRealTimeSimulation(View):
+    def get(self,request):
+        fitting_profile = FittingConfiguration.objects.all()
+        return render(request,'RealTimeSimulation/add-realtime.html',{'fitting_profile':fitting_profile,'active8':'active'})   
+  
+    def post(self, request):
+        fitting_id = request.POST.get('fitting_profile')
+        environment = request.POST.get('environment')
+        feedback = request.POST.get('feedback')
+
+        fitting_instance = FittingConfiguration.objects.get(id=fitting_id)
+
+        RealTimeSimulation.objects.create(
+            fitting_profile=fitting_instance,
+            environment=environment,
+            feedback=feedback
+        )
+        messages.success(request, "Realtime simulation added successfully.")
+
+        return redirect('realtime_simulation_list') 
+    
+class UpdateRealTimeSimulation(View):
+    def get(self, request, id):
+        simulation = RealTimeSimulation.objects.get(id=id)
+        fitting_profile = FittingConfiguration.objects.all()  
+        context = {
+            'simulation': simulation,
+            'fitting_profile': fitting_profile,
+            'active8': 'active'
+        }
+        return render(request, 'RealTimeSimulation/edit-realtime.html', context)
+
+    def post(self, request, id):
+        simulation = RealTimeSimulation.objects.get(id=id)
+        fitting_id = request.POST.get('fitting_profile')
+        environment = request.POST.get('environment')
+        feedback = request.POST.get('feedback')
+        fitting_instance = FittingConfiguration.objects.get(id=fitting_id)
+        simulation.fitting_profile = fitting_instance
+        simulation.environment = environment
+        simulation.feedback = feedback
+        simulation.save()  
+
+        messages.success(request, "RealTime simulation updated successfully.")
+        return redirect('realtime_simulation_list')   
+
+class DeleteRealTimeSimulation(View):
+    def get(self,request,id):
+        Simulation = RealTimeSimulation.objects.get(id=id)
+        Simulation.delete()
+        messages.success(request,'Delete realtime simulation data successfully')
+        return redirect('realtime_simulation_list')      
+
+class FittingReportPDFView(View):
+    def get(self, request, patient_id):
+        patient = get_object_or_404(Patient, id=patient_id)
+        fittings = (
+            FittingConfiguration.objects
+            .filter(patient=patient)
+            .select_related('hearing_aid', 'audiologist')
+            .prefetch_related('simulations', 'reports')
+        )
+
+        context = {
+            'patient': patient,
+            'fittings': fittings,
+            'now': timezone.now()
+        }
+
+        template = get_template('PatientList/fitting_report.html')
+        html = template.render(context)
+
+        response = HttpResponse(content_type='application/pdf')
+        response['Content-Disposition'] = f'attachment; filename="{patient.first_name}_fitting_report.pdf"'
+
+        pisa_status = pisa.CreatePDF(html, dest=response)
+
+        if pisa_status.err:
+            return HttpResponse(f'PDF generation error: <pre>{html}</pre>')
+        return response
+
+
+def is_compatible(hearing_aid, hearing_test):
+    try:
+        if hearing_aid.min_frequency is None or hearing_aid.max_frequency is None:
+            raise ValueError("Missing frequency range in model fields")
+
+        freq_compatible = (
+            hearing_aid.min_frequency <= hearing_test.left_ear_frequency <= hearing_aid.max_frequency
+        )
+
+        if all([
+            hearing_test.min_gain is not None,
+            hearing_test.max_gain is not None,
+            hearing_aid.min_gain is not None,
+            hearing_aid.max_gain is not None
+        ]):
+            gain_compatible = (
+                hearing_aid.min_gain <= hearing_test.min_gain and
+                hearing_aid.max_gain >= hearing_test.max_gain
+            )
+        else:
+            gain_compatible = True
+
+        return freq_compatible and gain_compatible
+
+    except Exception as e:
+        print(f"Compatibility check error: {e}")
+        return False
+class CompatibleHearingAidsView(View):
+    def get(self, request, patient_id):
+        patient = get_object_or_404(Patient, id=patient_id)
+        test = HearingTest.objects.filter(patient=patient).last()
+        aids = HearingAidModel.objects.all()
+
+        compatible = []
+        if test:
+            compatible = [aid for aid in aids if is_compatible(aid, test)]
+            print(compatible,'hfdjkhdg')
+
+        return render(request, 'HearingTest/compatible_catalog.html', {
+            'aids': compatible,
+            'patient': patient,
+        })
+    
+
+class FollowUpReminderList(View):
+    def get(self,request):
+        Reminderdata = FollowUpReminder.objects.all()
+        return render(request,'FollowUpReminder/followup_list.html',
+                      {'Reminderdata':Reminderdata,'active9':'active'}) 
+
+
+class AddFollowUpReminder(View):
+    def get(self,request):
+        return render(request,'FollowUpReminder/followup_add.html')       

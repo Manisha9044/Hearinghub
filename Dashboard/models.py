@@ -101,6 +101,8 @@ class Patient(models.Model):
         ('other', 'Other'),
     )
     user = models.ForeignKey(CustomUser, on_delete=models.CASCADE,null=True)
+    patient_genid = models.CharField(max_length=20, unique=True, blank=True)  # <-- custom ID field
+
    
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
@@ -174,28 +176,54 @@ class HearingAidModel(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
 
+  
 
 class FittingConfiguration(models.Model):
     patient = models.ForeignKey(Patient, on_delete=models.CASCADE, related_name="fittings")
     hearing_aid = models.ForeignKey(HearingAidModel, on_delete=models.SET_NULL, null=True, blank=True)
     audiologist = models.ForeignKey(CustomUser,on_delete=models.SET_NULL,null=True,blank=True)
-    configuration_date = models.DateTimeField(auto_now_add=True)
-    
-    gain_settings = models.JSONField(null=True,blank=True)
-    compression_ratio = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)
-   
-    
+    frequency = models.IntegerField(null=True,blank=True)
+    gain = models.FloatField(null=True,blank=True)
     configuration_date = models.DateTimeField(auto_now_add=True,null=True,blank=True)
-    custom_tuning = models.JSONField(
-        null=True, blank=True,
-        help_text="Custom hearing aid tuning settings, if applicable"
-    )
-    real_time_simulation = models.BooleanField(
-        default=False, help_text="Indicates if real-time simulation was used"
-    )
-    
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+class RealTimeSimulation(models.Model):
+    fitting_profile = models.ForeignKey(FittingConfiguration, on_delete=models.CASCADE, related_name='simulations')
+    environment = models.CharField(max_length=100)  
+    feedback = models.TextField()
+    simulated_at = models.DateTimeField(auto_now_add=True)
 
+
+class FittingReport(models.Model):
+    fitting_configuration = models.ForeignKey(FittingConfiguration, on_delete=models.CASCADE, null=True, blank=True, related_name='reports')
+    reprt_title = models.TextField()
+    recommendations = models.TextField(blank=True)
+    created_at = models.DateField(auto_now_add=True)
+    
+
+
+class FollowUpReminder(models.Model):
+    patient = models.ForeignKey(Patient, on_delete=models.CASCADE, related_name='followups')
+    audiologist = models.ForeignKey(CustomUser, on_delete=models.CASCADE,null=True, related_name='scheduled_followups')  
+    scheduled_date = models.DateField()
+    notes = models.TextField()
+    reason = models.CharField(max_length=255,blank=True)
+    is_complated = models.BooleanField(default=False)
+    created_at = models.DateField(auto_now_add=True)
+
+
+
+class HearingAidPerformanceLog(models.Model):
+    hearing_aid = models.ForeignKey(HearingAidModel, on_delete=models.CASCADE, related_name='performance_logs')
+    patient = models.ForeignKey(Patient, on_delete=models.CASCADE, related_name='performance_logs')
+    
+    log_date = models.DateTimeField(default=timezone.now)
+    battery_level = models.IntegerField(null=True, blank=True, help_text="Battery level in %")
+    volume_adjustments = models.IntegerField(default=0, help_text="Number of manual volume changes")
+    performance_rating = models.IntegerField(choices=[(1, 'Poor'), (5, 'Excellent')], null=True, blank=True)
+    adjustments = models.TextField(blank=True, null=True)
+
+
+    

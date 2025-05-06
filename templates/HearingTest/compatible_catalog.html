@@ -2,23 +2,59 @@
 {% load static %}
 
 {% block content %}
+
+
+
+<div class="container mt-5">
+    <h2>Compatible Hearing Aids for {{ patient.first_name }}</h2>
+
+    {% if aids %}
+        <div class="row mt-4">
+            {% for aid in aids %}
+                <div class="col-md-4 mb-4">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ aid.name }}</h5>
+                            <p><strong>Frequency Range:</strong> {{ aid.description }}</p>
+                            <p><strong>Gain Range:</strong> 
+                                {{ aid.min_gain }} dB - {{ aid.max_gain }} dB
+                            </p>
+                            <a href="{% url 'hearing_aid_detail' aid.id %}" class="btn btn-primary">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-warning mt-4">
+            No compatible hearing aids found for this patient.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+
+
+{% comment %} 
 <div class="wrapper">
     <div class="page-wrapper">
         <div class="page-content">
+
             <!-- Heading -->
             <div class="main-page-hd mb-4">
                 <div class="d-flex align-items-center">
-                    <div>
-                        <a href="{% url 'hearingtest_list' %}" class="btn btn-link pe-0"><i class="fa fa-caret-left"></i></a>
-                    </div>
-                    <div><h4 class="mb-0">Compatible Hearing Aids for {{ test.patient.name }}</h4></div>
+                    <a href="{% url 'patient_list' %}" class="btn btn-link pe-0"><i class="fa fa-caret-left"></i></a>
+                    <h4 class="mb-0 ms-2">Compatible Hearing Aids for {{ patient.name }}</h4>
                 </div>
             </div>
 
             <!-- Test Information -->
-            <div class="card">
+            {% if test %}
+            <div class="card mb-4">
                 <div class="card-body">
-                    <h5><strong>Test Date:</strong> {{ test.test_date }}</h5>
+                    <h5><strong>Test Date:</strong> {{ test.test_date|date:"Y-m-d H:i" }}</h5>
                     <p><strong>Hearing Loss Range:</strong> {{ test.get_hearing_loss_range_display }}</p>
                     <p><strong>Left Ear Threshold:</strong> {{ test.left_ear_threshold }} dB</p>
                     <p><strong>Right Ear Threshold:</strong> {{ test.right_ear_threshold }} dB</p>
@@ -26,39 +62,45 @@
                     <p><strong>Right Ear Frequency:</strong> {{ test.right_ear_frequency }} Hz</p>
 
                     {% if test.test_notes %}
-                        <h3>Test Notes:</h3>
+                        <h5 class="mt-3">Test Notes:</h5>
                         <p>{{ test.test_notes }}</p>
                     {% endif %}
                 </div>
             </div>
-
-            <hr>
+            {% endif %}
 
             <!-- Compatible Hearing Aids -->
-            <h2>Compatible Hearing Aids</h2>
+            <h3>Compatible Hearing Aids</h3>
 
             {% if aids %}
                 <div class="row">
                     {% for aid in aids %}
-                        <div class="col-md-4">
-                            <div class="card">
-                                <img src="{{ aid.image.url }}" class="card-img-top" alt="Hearing Aid Image" />
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100">
+                                {% if aid.image %}
+                                    <img src="{{ aid.image.url }}" class="card-img-top" alt="Hearing Aid Image" />
+                                {% else %}
+                                    <img src="{% static 'images/default_hearing_aid.jpg' %}" class="card-img-top" alt="Default Image" />
+                                {% endif %}
                                 <div class="card-body">
                                     <h5 class="card-title">{{ aid.name }}</h5>
-                                    <p class="card-text"><strong>Brand:</strong> {{ aid.brand }}</p>
-                                    <p class="card-text"><strong>Style:</strong> {{ aid.get_style_display }}</p>
-                                    <p class="card-text"><strong>Price:</strong> ${{ aid.price }}</p>
-                                    <p class="card-text"><strong>Description:</strong> {{ aid.description }}</p>
+                                    <p><strong>Brand:</strong> {{ aid.brand }}</p>
+                                    <p><strong>Style:</strong> {{ aid.get_style_display }}</p>
+                                    <p><strong>Price:</strong> ${{ aid.price }}</p>
+                                    <p><strong>Frequency Range:</strong> {{ aid.frequency_range }}</p>
+                                    <p><strong>Gain:</strong> {{ aid.min_gain }} - {{ aid.max_gain }} dB</p>
+                                    {% if aid.description %}
+                                        <p><strong>Description:</strong> {{ aid.description }}</p>
+                                    {% endif %}
                                 </div>
                             </div>
                         </div>
                     {% endfor %}
                 </div>
             {% else %}
-                <p>No compatible hearing aids found based on the test results.</p>
+                <div class="alert alert-info mt-3">No compatible hearing aids found based on the test results.</div>
             {% endif %}
         </div>
     </div>
 </div>
-
-{% endblock %}
+{% endblock %} {% endcomment %}

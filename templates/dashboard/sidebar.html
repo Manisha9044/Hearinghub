@@ -70,14 +70,14 @@
             </a>
         </li>
         <li>
-            <a href="#">
-                <div class="parent-icon"><i class="bx bx-history"></i></div>
-                <div class="menu-title">Fitting History</div>
+            <a class="{{ active8 }}" href="{% url 'realtime_simulation_list' %}">
+                <div class="parent-icon"><i class="bx bx-tv"></i></div>
+                <div class="menu-title">RealTime Simulation</div>
             </a>
         </li>
         
         <li>
-            <a href="#">
+            <a class="{{ active9 }}" href="{% url 'followup_reminder_list' %}">
                 <div class="parent-icon"><i class="bx bx-calendar-check"></i></div>
                 <div class="menu-title">Follow-Up Reminders</div>
             </a>
@@ -96,18 +96,17 @@
             </a>
         </li> {% endcomment %}
      <li>
-            <a href="#">
+            <a href="{% url 'admin_logout' %}">
                 <div class="parent-icon"><i class="bx bx-log-out-circle"></i></div>
                 <div class="menu-title">Logout</div>
             </a>
         </li> 
+
+    
     </ul>
-    <!--end navigation-->
    
 </div>
 
-
-<!--end sidebar wrapper -->
 <header>
 			<div class="topbar d-flex align-items-center">
             
@@ -142,16 +141,12 @@
                                 <i class="bx bx-key fs-5 me-2"></i><span>Change Password</span>
                             </a>
                         </li>
+                        
                         {% comment %} <li>
-                            <a class="dropdown-item d-flex align-items-center" href="#">
-                                <i class="bx bx-cog fs-5 me-2"></i><span>Settings</span>
-                            </a>
-                        </li> {% endcomment %}
-                        <li>
                             <a class="dropdown-item d-flex align-items-center" href="{% url 'index' %}">
                                 <i class="bx bx-home-circle fs-5 me-2"></i><span>Dashboard</span>
                             </a>
-                        </li>
+                        </li> {% endcomment %}
                         <li><div class="dropdown-divider mb-0"></div></li>
                         <li>
                             <a class="dropdown-item d-flex align-items-center" href="{% url 'admin_logout' %}">

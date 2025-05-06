@@ -72,35 +72,20 @@
                                 </div>
                             </div>
 
-                            <!-- Compression Ratio -->
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="compression_ratio" class="form-label">Compression Ratio</label>
-                                    <input type="number" step="0.01" name="compression_ratio" id="compression_ratio" class="form-control" value="{{ fittingConfi.compression_ratio }}">
-                                </div>
+                                <!-- Gain Settings -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="gain" class="form-label">Gain Settings </label>
+                                <input type="number"  name="gain" id="gain"  value="{{fittingConfi.gain}}" class="form-control">
                             </div>
+                        </div>
 
-                            
-
-                            <!-- Gain Settings -->
-                            <div class="col-md-12">
-                                <div class="form-group">
-                                    <label for="gain_settings" class="form-label">Gain Settings ("JSON")</label>
-                                    <textarea name="gain_settings" id="gain_settings" class="form-control" rows="3">{{ fittingConfi.gain_settings }}</textarea>
-                                    
-                                </div>
+                         <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="frequency" class="form-label">Fequency</label>
+                                <input type="number"  name="frequency" id="gain" value="{{fittingConfi.frequency}}" class="form-control">
                             </div>
-
-
-                            <!-- Custom Tuning -->
-                            <div class="col-md-12">
-                                <div class="form-group">
-                                    <label for="custom_tuning" class="form-label">Custom Tuning ("JSON")</label>
-                                    <textarea name="custom_tuning" id="custom_tuning" class="form-control" rows="3">{{ fittingConfi.custom_tuning }}</textarea>
-                                    
-                                    
-                                </div>
-                            </div>
+                        </div>
 
                             <!-- Notes -->
                             <div class="col-md-12">
@@ -110,14 +95,8 @@
                                 </div>
                             </div>
 
-                            <!-- Real-time Simulation -->
-                            <div class="col-md-12">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" id="real_time_simulation" name="real_time_simulation" {% if fittingConfi.real_time_simulation %}checked{% endif %}>
-                                    <label class="form-check-label" for="real_time_simulation">Enable Real-time Simulation</label>
-                                </div>
-                            </div>
-
+                          
+                         
                         
 
                         <!-- Submit Button -->

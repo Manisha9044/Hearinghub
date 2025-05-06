@@ -1,15 +1,19 @@
+{% load custom_filters %}
+
 <!DOCTYPE html>
 <html>
 <head>
     <style>
         body { font-family: sans-serif; }
         table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th, td { border: 1px solid #000; padding: 8px; text-align: left; }
+        th, td { border: 1px solid #000; padding: 2px; }
         th { background-color: #f2f2f2; }
+        ul { margin: 0; padding-left: 8px; }
     </style>
 </head>
 <body>
     <h2>Patient Status Report</h2>
+
     <table>
         <thead>
             <tr>
@@ -17,6 +21,9 @@
                 <th>Email</th>
                 <th>Phone</th>
                 <th>Gender</th>
+                <th>Address</th>
+                <th>Test Reports</th>
+                <th>Fitting Configurations</th>
             </tr>
         </thead>
         <tbody>
@@ -26,9 +33,50 @@
                     <td>{{ patient.user.email }}</td>
                     <td>{{ patient.user.phone_number }}</td>
                     <td>{{ patient.gender }}</td>
+                    <td>{{ patient.address }}</td>
+                    <td>
+                        {% with patient_reports|get_item:patient.id as reports %}
+                            {% if reports %}
+                                <ul>
+                                    {% for report in reports %}
+                                        <li>
+                                            Date: {{ report.test_date|date:"d M Y" }}<br>
+                                            Left Ear: {{ report.left_ear_threshold }}dB, {{ report.left_ear_frequency }}Hz<br>
+                                            Right Ear: {{ report.right_ear_threshold }}dB, {{ report.right_ear_frequency }}Hz<br>
+                                            Hearing Loss: {{ report.hearing_loss_range }}<br>
+                                            Notes: {{ report.test_notes }}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                No test reports
+                            {% endif %}
+                        {% endwith %}
+                    </td>
+                    <td>
+                        {% with patient_fittings|get_item:patient.id as fittings %}
+                            {% if fittings %}
+                                <ul>
+                                    {% for fit in fittings %}
+                                        <li>
+                                            Fit Date: {{ fit.configuration_date|date:"d M Y" }}<br>
+                                            Hearing Aid : {{ fit.hearing_aid.name }}<br>
+                                            Audiologist : {{ fit.audiologist.first_name }}<br>
+                                            Frequency : {{ fit.frequency }}<br>
+                                            Gain : {{ fit.gain }}<br>
+                                            Notes: {{ fit.notes }}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                No fitting configurations
+                            {% endif %}
+                        {% endwith %}
+                    </td>
                 </tr>
             {% endfor %}
         </tbody>
     </table>
+
 </body>
 </html>

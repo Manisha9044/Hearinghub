@@ -28,7 +28,7 @@
                                     <th>Test Date/Time</th>
                                     <th>View</th>
                                     <th>Audiogram Chart</th>
-                                    <th>compatible</th>
+                                   
                                     <th>Action</th>
                                 </tr>
                             </thead>
@@ -57,11 +57,7 @@
                                             N/A
                                         {% endif %}
                                     </td>
-                                    <td>
-                                        <a href="{% url 'compatible_catalog' test.id %}">
-                                            <i class="fas fa-eye"></i>
-                                        </a>
-                                    </td>
+                                  
                                     <td>
                                         <a href="{% url 'edit_hearing_test' test.id %}" class="text-primary">
                                             <i class="fas fa-edit text-warning"></i>

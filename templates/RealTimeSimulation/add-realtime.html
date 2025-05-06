@@ -1,0 +1,64 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="wrapper">
+    <div class="page-wrapper">
+        <div class="page-content">
+            <div class="main-page-hd mb-4">
+                <div class="d-flex align-items-center">
+                    <div>
+                        <a href="{% url 'realtime_simulation_list' %}" class="btn btn-link pe-0">
+                            <i class="fa fa-caret-left"></i>
+                        </a>
+                    </div>
+                    <div>
+                        <h4 class="mb-0">Add Realtime Simulation</h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row g-4">
+                            <!-- Fitting Profile Dropdown -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="fitting_profile" class="form-label">Fitting Profile</label>
+                                    <select name="fitting_profile" id="fitting_profile" class="form-select" required>
+                                        <option value="">Select Fitting Profile</option>
+                                        {% for profile in fitting_profile %}
+                                            <option value="{{ profile.id }}">
+                                                {{ profile.patient.first_name }} {{ profile.patient.last_name }} - {{ profile.configuration_date|date:"Y-m-d H:i" }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Environment -->
+                            <div class="col-md-6">
+                                <label for="environment" class="form-label">Simulation Environment</label>
+                                <input type="text" id="environment" name="environment" placeholder="e.g., Quiet Room, Traffic, Restaurant" class="form-control" required>
+                            </div>
+
+                            <!-- Feedback -->
+                            <div class="col-md-12">
+                                <label for="feedback" class="form-label">Patient Feedback</label>
+                                <textarea id="feedback" name="feedback" rows="4" placeholder="Enter patient's response during simulation..." class="form-control" required></textarea>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="mt-4 text-end">
+                                <button type="submit" class="btn btn-primary px-5">Add Simulation</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
