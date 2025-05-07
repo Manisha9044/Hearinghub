@@ -1,0 +1,111 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<div class="wrapper">
+    <div class="page-wrapper">
+        <div class="page-content">
+            <!-- Page Heading -->
+            <div class="main-page-hd mb-4">
+                <div class="d-flex align-items-center">
+                    <div>
+                        <a href="{% url 'hearing_performance_listdata' %}" class="btn btn-link pe-0">
+                            <i class="fa fa-caret-left"></i>
+                        </a>
+                    </div>
+                    <div>
+                        <h4 class="mb-0">Details Hearing Aid Performance</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Card -->
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="row g-4">
+                            <!-- Patient -->
+                            <div class="col-md-6">
+                                <label for="patient" class="form-label">Patient</label>
+                                <input type="text" class="form-control" name="patient" id="patient" 
+                                value="{{ hearingperformance.patient.first_name }} {{ hearingperformance.patient.last_name }}" readonly>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="audiologist" class="form-label">Audiologist</label>
+                                <input type="text" class="form-control" name="audiologist" id="audiologist" 
+                                value="{{ hearingperformance.audiologist.first_name }} {{ hearingperformance.audiologist.last_name }}" readonly>
+                            </div>
+
+
+                            <!-- Hearing Aid -->
+                            {% comment %} <div class="col-md-6">
+                                <label for="hearing_aid" class="form-label">Select </label>
+                                <select class="form-select" name="hearing_aid" id="hearing_aid" disabled>
+                                    <option value="" disabled>-- Select Hearing Aid --</option>
+                                    {% for model in hearingmodels %}
+                                        <option value="{{ model.id }}" {% if model.id == hearingperformance.hearing_aid.id %} selected {% endif %}>{{ model.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div> {% endcomment %}
+
+                            <div class="col-md-6">
+                                <label for="hearing_aid" class="form-label">Hearing Aid</label>
+                                <input type="text" class="form-control" name="hearing_aid" id="hearing_aid" 
+                                value="{{ hearingperformance.hearing_aid.name }}" readonly>
+                            </div>
+
+                            <!-- Log Date -->
+                            <div class="col-md-6">
+                                <label for="log_date" class="form-label">Log Date</label>
+                                <input type="text" class="form-control" name="log_date" id="log_date" value="{{ hearingperformance.log_date|date:'Y-m-d' }}" readonly>
+                            </div>
+
+                            <!-- Battery Level -->
+                            <div class="col-md-6">
+                                <label for="battery_level" class="form-label">Battery Level </label>
+                                <input type="text" class="form-control" name="battery_level" id="battery_level" value="{{ hearingperformance.battery_level }}%" readonly>
+                            </div>
+
+                            <!-- Volume Adjustments -->
+                            <div class="col-md-6">
+                                <label for="volume_adjustments" class="form-label">Volume Adjustments</label>
+                                <input type="text" class="form-control" name="volume_adjustments" id="volume_adjustments" value="{{ hearingperformance.volume_adjustments|default:0 }}" readonly>
+                            </div>
+
+                            <!-- Performance Rating -->
+                            <div class="col-md-6">
+                                <label for="performance_rating" class="form-label">Performance Rating (1-5)</label>
+                                <input type="text" class="form-control" name="performance_rating" id="performance_rating" value="{{ hearingperformance.performance_rating }}">
+                            </div>
+
+                            <!-- Adjustments -->
+                            <div class="col-md-12">
+                                <label for="adjustments" class="form-label">Adjustments Made</label>
+                                <textarea class="form-control" name="adjustments" id="adjustments" rows="3" readonly>{{ hearingperformance.adjustments }}</textarea>
+                            </div>
+
+                            <!-- User Feedback -->
+                            <div class="col-md-12">
+                                <label for="user_feedback" class="form-label">User Feedback</label>
+                                <textarea class="form-control" name="user_feedback" id="user_feedback" rows="3" readonly>{{ hearingperformance.user_feedback }}</textarea>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="mt-4 text-end">
+                                
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+{% endblock %}

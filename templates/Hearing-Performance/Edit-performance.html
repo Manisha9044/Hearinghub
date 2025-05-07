@@ -1,0 +1,121 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<div class="wrapper">
+    <div class="page-wrapper">
+        <div class="page-content">
+            <!-- Page Heading -->
+            <div class="main-page-hd mb-4">
+                <div class="d-flex align-items-center">
+                    <div>
+                        <a href="{% url 'hearing_performance_listdata' %}" class="btn btn-link pe-0">
+                            <i class="fa fa-caret-left"></i>
+                        </a>
+                    </div>
+                    <div>
+                        <h4 class="mb-0">Update Hearing Aid Performance</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Card -->
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="row g-4">
+                            <!-- Patient -->
+                            <div class="col-md-6">
+                                <label for="patient" class="form-label">Select Patient</label>
+                                <select class="form-select" name="patient" id="patient" required>
+                                    <option value="" disabled selected>-- Select Patient --</option>
+                                    {% for patient in patients %}
+                                        <option value="{{ patient.id }}" {% if patient.id == hearingperformance.patient.id %} selected {% endif %}>{{ patient.first_name }} {{ patient.last_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <!-- Audiologist -->
+                            <div class="col-md-6">
+                                <label for="audiologist" class="form-label">Select Audiologist</label>
+                                <select class="form-select" name="audiologist" id="audiologist" required>
+                                    <option value="" disabled selected>-- Select Audiologist --</option>
+                                    {% for aud in audiologists %}
+                                        <option value="{{ aud.id }}" {% if aud.id == hearingperformance.audiologist.id %} selected {% endif %}>{{ aud.first_name }} {{ aud.last_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <!-- Hearing Aid -->
+                            <div class="col-md-6">
+                                <label for="hearing_aid" class="form-label">Select Hearing Aid</label>
+                                <select class="form-select" name="hearing_aid" id="hearing_aid" required>
+                                    <option value="" disabled selected>-- Select Hearing Aid --</option>
+                                    {% for model in hearingmodels %}
+                                        <option value="{{ model.id }}" {% if model.id == hearingperformance.hearing_aid.id %} selected {% endif %}>{{ model.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <!-- Log Date -->
+                            <div class="col-md-6">
+                                <label for="log_date" class="form-label">Log Date</label>
+                                <input type="text" class="form-control" name="log_date" id="log_date" value="{{ hearingperformance.log_date|date:'Y-m-d' }}">
+                            </div>
+
+                            <!-- Battery Level -->
+                            <div class="col-md-6">
+                                <label for="battery_level" class="form-label">Battery Level (%)</label>
+                                <input type="number" class="form-control" name="battery_level" id="battery_level" value="{{ hearingperformance.battery_level }}">
+                            </div>
+
+                            <!-- Volume Adjustments -->
+                            <div class="col-md-6">
+                                <label for="volume_adjustments" class="form-label">Volume Adjustments</label>
+                                <input type="number" class="form-control" name="volume_adjustments" id="volume_adjustments" value="{{ hearingperformance.volume_adjustments|default:0 }}">
+                            </div>
+
+                            <!-- Performance Rating -->
+                            <div class="col-md-6">
+                                <label for="performance_rating" class="form-label">Performance Rating (1-5)</label>
+                                <input type="number" class="form-control" name="performance_rating" id="performance_rating" value="{{ hearingperformance.performance_rating }}" min="1" max="5">
+                            </div>
+
+                            <!-- Adjustments -->
+                            <div class="col-md-12">
+                                <label for="adjustments" class="form-label">Adjustments Made</label>
+                                <textarea class="form-control" name="adjustments" id="adjustments" rows="3">{{ hearingperformance.adjustments }}</textarea>
+                            </div>
+
+                            <!-- User Feedback -->
+                            <div class="col-md-12">
+                                <label for="user_feedback" class="form-label">User Feedback</label>
+                                <textarea class="form-control" name="user_feedback" id="user_feedback" rows="3">{{ hearingperformance.user_feedback }}</textarea>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="mt-4 text-end">
+                                <button type="submit" class="btn btn-primary px-5">
+                                    <i class="zmdi zmdi-plus me-1"></i> Submit
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Flatpickr Script -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    flatpickr("#log_date", {
+        dateFormat: "Y-m-d",
+        maxDate: "today"
+    });
+</script>
+{% endblock %}

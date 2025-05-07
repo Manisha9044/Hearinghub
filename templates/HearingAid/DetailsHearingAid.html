@@ -67,25 +67,17 @@
                             </div>
 
                             <!-- Style -->
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="style" class="form-label">Style</label>
-                                    <select name="style" id="style" class="form-select" disabled>
-                                        <option value="BTE" {% if aidmodeldata.style == "BTE" %}selected{% endif %}>Behind-the-Ear</option>
-                                        <option value="ITE" {% if aidmodeldata.style == "ITE" %}selected{% endif %}>In-the-Ear</option>
-                                        <option value="CIC" {% if aidmodeldata.style == "CIC" %}selected{% endif %}>Completely-in-Canal</option>
-                                        <option value="ITC" {% if aidmodeldata.style == "ITC" %}selected{% endif %}>In-the-Canal</option>
-                                        <option value="RIC" {% if aidmodeldata.style == "RIC" %}selected{% endif %}>Receiver-in-Canal</option>
-                                    </select>
-                                </div>
-                            </div>
 
-                             {% comment %} <div class="col-md-6">
+                            <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="style" class="form-label">Style</label>
                                     <input type="text" name="style" id="style" readonly class="form-control" value="{{ aidmodeldata.style }}">
                                 </div>
-                            </div> {% endcomment %}
+                            </div>
+
+
+
+                          
 
                             <!-- Price -->
                             <div class="col-md-6">
@@ -100,6 +92,27 @@
                                 <div class="form-group">
                                     <label for="brand" class="form-label">Brand</label>
                                     <input type="text" name="brand" id="brand" class="form-control"readonly  value="{{ aidmodeldata.brand }}">
+                                </div>
+                            </div>
+
+                             <!-- Min Gain -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="min_gain" class="form-label">Min Gain</label>
+                                    
+                                    <input type="text" name="min_gain" id="min_gain" class="form-control" value="{{ aidmodeldata.min_gain }}(dB)" min="0">
+                                   
+                                </div>
+                            </div>
+
+                              
+
+                            <!-- Max Gain -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="max_gain" class="form-label">Max Gain</label>
+                                    <input type="text" name="max_gain" id="max_gain" class="form-control" value="{{ aidmodeldata.max_gain }}(dB)" min="0">
+                                  
                                 </div>
                             </div>
 

@@ -34,7 +34,7 @@
 									<th>Appointment No.</th>
 									<th>Patient Name</th>
 									<th>View</th>
-									<th>Phone No</th>
+									<th>Phone No.</th>
 									<th>Appointment Date</th>
 									<th>Action</th>
 								</tr>
@@ -50,7 +50,7 @@
 										</a> 
 								    </td>
 									<td>{{ data.patient.user.phone_number }}</td>
-									<td>{{ data.appointment_date }}</td>
+									<td>{{ data.appointment_date}}</td>
 									<td>
 										<a href="{% url 'edit_apointment' data.id %}">
 											<i class="fas fa-edit text-warning"></i>

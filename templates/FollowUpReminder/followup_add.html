@@ -2,6 +2,14 @@
 {% load static %}
 
 {% block content %}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+    .flatpickr-day.sunday {
+        color: red !important;
+    }
+</style>
+
 <div class="wrapper">
     <div class="page-wrapper">
         <div class="page-content">
@@ -10,7 +18,7 @@
             <div class="main-page-hd mb-4">
                 <div class="d-flex align-items-center">
                     <div>
-                        <a href="{% url 'fitting_configuration_list' %}" class="btn btn-link pe-0">
+                        <a href="{% url 'followup_reminder_list' %}" class="btn btn-link pe-0">
                             <i class="fa fa-caret-left"></i>
                         </a>
                     </div>
@@ -26,13 +34,13 @@
                     <form method="POST">
                         {% csrf_token %}
                         <div class="row g-4">
-                            
+
                             <!-- Patient -->
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="patient" class="form-label">Select Patient</label>
                                     <select class="form-select" name="patient" id="patient" required>
-                                        <option value="" selected disabled>-- Select Patient --</option>
+                                        <option value="" disabled selected>-- Select Patient --</option>
                                         {% for patient in patients %}
                                             <option value="{{ patient.id }}">{{ patient.first_name }} {{ patient.last_name }}</option>
                                         {% endfor %}
@@ -44,8 +52,8 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="audiologist" class="form-label">Select Audiologist</label>
-                                    <select class="form-select" name="audiologist" id="audiologist">
-                                        <option value="" selected disabled>-- Select Audiologist --</option>
+                                    <select class="form-select" name="audiologist" id="audiologist" required>
+                                        <option value="" disabled selected>-- Select Audiologist --</option>
                                         {% for aud in audiologists %}
                                             <option value="{{ aud.id }}">{{ aud.first_name }} {{ aud.last_name }}</option>
                                         {% endfor %}
@@ -57,15 +65,33 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="scheduled_date" class="form-label">Scheduled Date</label>
-                                    <input type="date" name="scheduled_date" id="scheduled_date" required class="form-control">
+                                    <input type="text" name="scheduled_date" id="scheduled_date" class="form-control" required>
                                 </div>
                             </div>
 
-                            <!-- Reason -->
+                            <!-- Reminder Type -->
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="reason" class="form-label">Reason</label>
-                                    <input type="text" name="reason" id="reason" placeholder="Enter reason (optional)" class="form-control">
+                                    <label for="reminder_type" class="form-label">Reminder Type</label>
+                                    <select name="reminder_type" id="reminder_type" class="form-select" required>
+                                        <option value="" disabled selected>-- Select Reminder Type --</option>
+                                        <option value="call">Call</option>
+                                        <option value="done">Done</option>
+                                        <option value="cancelled">Cancelled</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Status -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="status" class="form-label">Status</label>
+                                    <select name="status" id="status" class="form-select" required>
+                                        <option value="" disabled selected>-- Select Reminder Status --</option>
+                                        <option value="pending">Pending</option>
+                                        <option value="done">Done</option>
+                                        <option value="cancelled">Cancelled</option>
+                                    </select>
                                 </div>
                             </div>
 
@@ -92,4 +118,24 @@
         </div>
     </div>
 </div>
+
+<!-- Flatpickr Script -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    flatpickr("#scheduled_date", {
+        dateFormat: "Y-m-d",
+        minDate: "today",
+        onDayCreate: function(dObj, dStr, fp, dayElem) {
+            if (dayElem.dateObj.getDay() === 0) {
+                dayElem.classList.add("sunday");
+            }
+        },
+        disable: [
+            function(date) {
+                return date.getDay() === 0; 
+            }
+        ]
+    });
+</script>
+
 {% endblock %}

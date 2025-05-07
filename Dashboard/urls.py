@@ -13,7 +13,7 @@ urlpatterns = [
     path('reset/done/', auth_views.PasswordResetCompleteView.as_view(), name='password_reset_complete'),
     path('admin-update-profile/', AdminUpdateProfile.as_view(), name='admin_update_profile'),
     path('admin-change-password/', Admin_changepassword.as_view(), name='admin_change_password'),
-    path('admin-logout/',AdminLogoutView.as_view(),name='admin_logout'),
+    
      
     path('patient-list/',PatientList.as_view(),name='patient_list'),
     path('add-patient/',AddPatient.as_view(),name='add_patient'),  
@@ -23,8 +23,6 @@ urlpatterns = [
     path('patient-export',PatientExportView.as_view(),name='patient_exportdata'),
     path('report/<int:patient_id>/', HearingTestReportView.as_view(), name='generate_report'),
     path('patient/<int:patient_id>/', FittingReportPDFView.as_view(), name='fittind_data'),
-
-
 
     path('appointment-list/',AppointmentList.as_view(),name='appointment_list'),
     path('add-appointment/',AddAppointment.as_view(),name='add_appointment'),  
@@ -51,8 +49,9 @@ urlpatterns = [
     path('edit-hearing_aid/<int:id>',EditHearingAidView.as_view(),name='edit_hearing_aid'),
     path('delete-hearing-aid/<int:id>',DeleteHearingAidView.as_view(),name='delete_hearing_aid'), 
     path('details-hearing-aid/<int:id>',DetailsHearingAidView.as_view(),name='details_hearing_aid'),
-
     path('catalog/<int:patient_id>/', CompatibleHearingAidsView.as_view(), name='compatible_catalog'),
+   
+   
     path('fitting-configuration-list/', FittingConfigurationList.as_view(),name='fitting_configuration_list'),
     path('fitting-configuration-create/', FittingConfigurationCreateView.as_view(), name='fitting_confi_add'),
     path('fitting-configuration-delete/<int:id>/', FittingConfigurationDeleteView.as_view(), name='fitting_confi_delete'),
@@ -63,15 +62,20 @@ urlpatterns = [
     path('realtime-simulation-add/', AddRealTimeSimulation.as_view(),name='realtime_simulation_add'),
     path('edit-realtime-simulation/<int:id>',UpdateRealTimeSimulation.as_view(),name='edit_simulation'), 
     path('delete-realtime-simulation/<int:id>',DeleteRealTimeSimulation.as_view(),name='delete_simulation'), 
-    #path('recommendations/<int:test_id>/', RecommendHearingAidsView.as_view(), name='hearing_aid_recommendations'),
-    # path('patient/<int:patient_id>/history/',f PatientHistoryView.as_view(), name='patient_history'),
-
+  
 
     path('followup-reminder-list/',FollowUpReminderList.as_view(),name='followup_reminder_list'),
     path('add-followup-reminder/',AddFollowUpReminder.as_view(),name='add_followup_reminder'),  
-    path('edit-hearing_aid/<int:id>',EditHearingAidView.as_view(),name='edit_hearing_aid'),
-    path('delete-hearing-aid/<int:id>',DeleteHearingAidView.as_view(),name='delete_hearing_aid'), 
-    path('details-hearing-aid/<int:id>',DetailsHearingAidView.as_view(),name='details_hearing_aid'),
+    path('edit-followup-reminder/<int:id>',UpdateFollowUpReminder.as_view(),name='edit_followup_reminder'),
+    path('delete-followup-reminder/<int:id>',DeleteFollowUpReminder.as_view(),name='delete_followup_reminder'), 
+
+    path('hearing-performance-list/',HearingAidPerformanceList.as_view(),name='hearing_performance_listdata'),
+    path('add-hearing-performance/',AddHearingAidPerformance.as_view(),name='add_hearing_performance'),  
+    path('edit-hearing-performance/<int:id>',EditHearingAidPerformance.as_view(),name='edit_hearing_performance'),
+    path('delete-hearing-performance/<int:id>',DeletesHearingAidPerformance.as_view(),name='delete_hearing_performance'),  
+    path('details-hearing-performance/<int:id>',DetailsHearingAidPerformance.as_view(),name='details_hearing_performance'),  
+
+    path('admin-logout/',AdminLogoutView.as_view(),name='admin_logout'),
 
 ] 
 

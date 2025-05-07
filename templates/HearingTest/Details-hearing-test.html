@@ -41,6 +41,7 @@
                                 </div>
                             </div>
 
+                            <!-- Test Date -->
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="test_date" class="form-label">Test Date</label>
@@ -49,68 +50,57 @@
                                 </div>
                             </div> 
 
-                            {% comment %} <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="test_time" class="form-label">Test Time</label>
-                                    <input type="text" id="test_time" name="test_time" 
-                                        class="form-control" value="{{ hearing_test.test_date|date:'h:i A' }}" readonly>
-                                </div>
-                            </div> {% endcomment %}
-
-
-                            <!-- Thresholds -->
+                            <!-- Left Ear Threshold -->
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="left_ear_threshold" class="form-label">Left Ear Threshold</label>
                                     <input type="text" id="left_ear_threshold" name="left_ear_threshold" 
-                                           class="form-control" value="{{ hearing_test.left_ear_threshold }}" readonly>
+                                           class="form-control" value="{{ hearing_test.left_ear_threshold }} (dB)" readonly>
                                 </div>
                             </div>
 
+                            <!-- Right Ear Threshold -->
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="right_ear_threshold" class="form-label">Right Ear Threshold</label>
                                     <input type="text" id="right_ear_threshold" name="right_ear_threshold" 
-                                           class="form-control" value="{{ hearing_test.right_ear_threshold }}" readonly>
+                                           class="form-control" value="{{ hearing_test.right_ear_threshold }} (dB)" readonly>
                                 </div>
                             </div>
 
-                            <!-- Frequencies -->
+                            <!-- Left Ear Frequency -->
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="left_ear_frequency" class="form-label">Left Ear Frequency</label>
                                     <input type="text" id="left_ear_frequency" name="left_ear_frequency" 
-                                           class="form-control" value="{{ hearing_test.left_ear_frequency }}" readonly>
+                                           class="form-control" value="{{ hearing_test.left_ear_frequency }} (Hz)" readonly>
                                 </div>
                             </div>
 
+                            <!-- Right Ear Frequency -->
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="right_ear_frequency" class="form-label">Right Ear Frequency</label>
                                     <input type="text" id="right_ear_frequency" name="right_ear_frequency" 
-                                           class="form-control" value="{{ hearing_test.right_ear_frequency }}" readonly>
+                                           class="form-control" value="{{ hearing_test.right_ear_frequency }} (Hz)" readonly>
                                 </div>
                             </div>
-                             <!-- Min Gain -->
+
+                            <!-- Min Gain -->
                             <div class="col-md-6">
-                                <label for="min_gain" class="form-label">Min Gain (dB)</label>
-                                <input type="number" id="min_gain" name="min_gain" value="{{ hearing_test.min_gain }}" class="form-control">
+                                <label for="min_gain" class="form-label">Min Gain</label>
+                              
+                                    <input type="text" id="min_gain" name="min_gain" value="{{ hearing_test.min_gain }}(dB)" class="form-control">
+                                    
                             </div>
 
                             <!-- Max Gain -->
                             <div class="col-md-6">
-                                <label for="max_gain" class="form-label">Max Gain (dB)</label>
-                                <input type="number" id="max_gain" name="max_gain" value="{{ hearing_test.max_gain }}" class="form-control">
+                                <label for="max_gain" class="form-label">Max Gain</label>
+                                    <input type="text" id="max_gain" name="max_gain" value="{{ hearing_test.max_gain }}(dB)" class="form-control">
+                                    
                             </div>
 
-
-                            {% comment %} <!-- Notes -->
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="test_notes" class="form-label">Test Notes</label>
-                                    <textarea id="test_notes" name="test_notes" class="form-control" readonly>{{ hearing_test.test_notes }}</textarea>
-                                </div>
-                            </div> {% endcomment %}
                             <!-- Test Notes -->
                             <div class="col-md-12">
                                 <label for="test_notes" class="form-label">Test Notes</label>
@@ -162,7 +152,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     tension: 0.1
                 }
             ]
-            
         },
         options: {
             responsive: true,

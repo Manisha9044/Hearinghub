@@ -19,91 +19,74 @@
     <!--navigation-->
     <!--navigation-->
     <ul class="metismenu" id="menu">
-        <li>
-            <a class="{{ active1 }}" href="{% url 'index' %}" aria-expanded="true">
-                <div class="parent-icon"><i class='bx bx-home-alt'></i></div>
-                <div class="menu-title">Dashboard</div>
-            </a>
-        </li>
-        <li>
-            <a class="{{ active2 }}" href="{% url 'patient_list' %}">
-                <div class="parent-icon"><i class="bx bx-user"></i></div>
-                <div class="menu-title">Manage Patients</div>
-            </a>
-        </li>
-        <li>
-            <a class="{{ active3 }}" href="{% url 'appointment_list' %}">
-                <div class="parent-icon"><i class="bx bx-calendar"></i></div>
-                <div class="menu-title">Manage Appointments</div>
-            </a>
-        </li>
-       
-        <li>
-            <a class="{{ active4 }}" href="{% url 'hearingtest_list' %}">
-                <div class="parent-icon"><i class="bx bx-headphone"></i></div>
-                <div class="menu-title">Hearing Tests</div>
-            </a>
-        </li>
-        {% comment %} <li>
-            <a href="#">
-                <div class="parent-icon"><i class="bx bx-bar-chart-alt-2"></i></div>
-                <div class="menu-title">Audiogram Input</div>
-            </a>
-        </li> {% endcomment %}
-            <li>
-                <a class="{{ active5 }}" href="{% url 'supplier_list' %}">
-                    <div class="parent-icon"><i class="bx bx-store"></i></div>
-                    <div class="menu-title">Suppliers</div>
-                    
-                </a>
-            </li>
-            <li>
-            <a class="{{ active6 }}" href="{% url 'hearing_aid_list' %}">
-                <div class="parent-icon"><i class="bx bx-list-ul"></i></div>
-                <div class="menu-title">Hearing Aids Catalog</div>
-            </a>
-        </li>
-        <li>
-            <a class="{{ active7 }}" href="{% url 'fitting_configuration_list' %}">
-                <div class="parent-icon"><i class="bx bx-cog"></i></div>
-                <div class="menu-title">Fit & Configure</div>
-            </a>
-        </li>
-        <li>
-            <a class="{{ active8 }}" href="{% url 'realtime_simulation_list' %}">
-                <div class="parent-icon"><i class="bx bx-tv"></i></div>
-                <div class="menu-title">RealTime Simulation</div>
-            </a>
-        </li>
-        
-        <li>
-            <a class="{{ active9 }}" href="{% url 'followup_reminder_list' %}">
-                <div class="parent-icon"><i class="bx bx-calendar-check"></i></div>
-                <div class="menu-title">Follow-Up Reminders</div>
-            </a>
-        </li>
-      
-        {% comment %} <li>
-            <a href="#">
-                <div class="parent-icon"><i class="bx bx-user-circle"></i></div>
-                <div class="menu-title">Profile</div>
-            </a>
-        </li> {% endcomment %}
-        {% comment %} <li>
-            <a href="#">
-                <div class="parent-icon"><i class="bx bx-cog"></i></div>
-                <div class="menu-title">Settings</div>
-            </a>
-        </li> {% endcomment %}
-     <li>
-            <a href="{% url 'admin_logout' %}">
-                <div class="parent-icon"><i class="bx bx-log-out-circle"></i></div>
-                <div class="menu-title">Logout</div>
-            </a>
-        </li> 
+    <li>
+        <a class="{{ active1 }}" href="{% url 'index' %}" aria-expanded="true">
+            <div class="parent-icon"><i class='bx bx-home-alt'></i></div>
+            <div class="menu-title">Dashboard</div>
+        </a>
+    </li>
+    <li>
+        <a class="{{ active2 }}" href="{% url 'patient_list' %}">
+            <div class="parent-icon"><i class="bx bx-user"></i></div>
+            <div class="menu-title">Manage Patients</div>
+        </a>
+    </li>
+    <li>
+        <a class="{{ active3 }}" href="{% url 'appointment_list' %}">
+            <div class="parent-icon"><i class="bx bx-calendar"></i></div>
+            <div class="menu-title">Manage Appointments</div>
+        </a>
+    </li>
+    <li>
+        <a class="{{ active4 }}" href="{% url 'hearingtest_list' %}">
+            <div class="parent-icon"><i class="bx bx-headphone"></i></div>
+            <div class="menu-title">Hearing Tests</div>
+        </a>
+    </li>
+    <li>
+        <a class="{{ active5 }}" href="{% url 'supplier_list' %}">
+            <div class="parent-icon"><i class="bx bx-store"></i></div>
+            <div class="menu-title">Suppliers</div>
+        </a>
+    </li>
+    <li>
+        <a class="{{ active6 }}" href="{% url 'hearing_aid_list' %}">
+            <div class="parent-icon"><i class="bx bx-list-ul"></i></div>
+            <div class="menu-title">Hearing Aids Catalog</div>
+        </a>
+    </li>
+    <li>
+        <a class="{{ active7 }}" href="{% url 'fitting_configuration_list' %}">
+            <div class="parent-icon"><i class="bx bx-cog"></i></div>
+            <div class="menu-title">Fit & Configure</div>
+        </a>
+    </li>
+    <li>
+        <a class="{{ active8 }}" href="{% url 'realtime_simulation_list' %}">
+            <div class="parent-icon"><i class="bx bx-tv"></i></div>
+            <div class="menu-title">Real-Time Simulation</div>
+        </a>
+    </li>
+    <li>
+        <a class="{{ active9 }}" href="{% url 'followup_reminder_list' %}">
+            <div class="parent-icon"><i class="bx bx-calendar-check"></i></div>
+            <div class="menu-title">Follow-Up Reminders</div>
+        </a>
+    </li>
+    <li>
+        <a class="{{ active10 }}" href="{% url 'hearing_performance_listdata' %}">
+            <div class="parent-icon"><i class="bx bx-bar-chart"></i></div>
+            <div class="menu-title">Manage Performance</div>
+        </a>
+    </li>
+    <li>
+        <a href="{% url 'admin_logout' %}">
+            <div class="parent-icon"><i class="bx bx-log-out-circle"></i></div>
+            <div class="menu-title">Logout</div>
+        </a>
+    </li>
+</ul>
 
-    
-    </ul>
    
 </div>
 

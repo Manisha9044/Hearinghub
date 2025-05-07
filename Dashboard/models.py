@@ -155,26 +155,27 @@ class Supplier(models.Model):
     is_active = models.BooleanField(default=True)   
     created_at = models.DateTimeField(auto_now_add=True)
   
+
+
 class HearingAidModel(models.Model):
     STYLE_CHOICES = [
-        ('BTE', 'Behind-the-Ear'),
-        ('ITE', 'In-the-Ear'),
-        ('CIC', 'Completely-in-Canal'),
-        ('ITC', 'In-the-Canal'),
-        ('RIC', 'Receiver-in-Canal'),
+        ('behind-the-ear', 'Behind-the-Ear'),
+        ('in-the-ear', 'In-the-Ear'),
+        ('completely-in-canal', 'Completely-in-Canal'),
+        ('in-the-canal', 'In-the-Canal'),
+        ('receiver-in-canal', 'Receiver-in-Canal'),
     ]
 
-    supplier = models.ForeignKey(Supplier, on_delete=models.CASCADE)
+    supplier = models.ForeignKey('Supplier', on_delete=models.CASCADE)
     name = models.CharField(max_length=255)
-    style = models.CharField(max_length=10, choices=STYLE_CHOICES)
+    style = models.CharField(max_length=30, choices=STYLE_CHOICES)
     price = models.DecimalField(max_digits=10, decimal_places=2)
-    brand = models.CharField(max_length=255)
+    brand = models.CharField(max_length=100)
     description = models.TextField(blank=True, null=True)
-    min_gain = models.IntegerField(null=True)
-    max_gain = models.IntegerField(null=True)
+    min_gain = models.PositiveIntegerField(null=True, blank=True)
+    max_gain = models.PositiveIntegerField(null=True, blank=True)
     image = models.ImageField(upload_to='hearing_aid_models/', blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
-
 
   
 
@@ -203,22 +204,50 @@ class FittingReport(models.Model):
     created_at = models.DateField(auto_now_add=True)
     
 class FollowUpReminder(models.Model):
+    REMINDER_TYPES = [
+        ('call', 'Call'),
+        ('visit', 'Visit'),
+        ('checkup', 'Check-Up'),
+    ]
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('done', 'Done'),
+        ('cancelled', 'Cancelled'),
+    ]
     patient = models.ForeignKey(Patient, on_delete=models.CASCADE, related_name='followups')
     audiologist = models.ForeignKey(CustomUser, on_delete=models.CASCADE,null=True, related_name='scheduled_followups')  
     scheduled_date = models.DateField()
+    reminder_type = models.CharField(max_length=20, null=True, choices=REMINDER_TYPES)
     notes = models.TextField()
-    reason = models.CharField(max_length=255,blank=True)
-    is_completed = models.BooleanField(default=False)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     created_at = models.DateField(auto_now_add=True)
 
-class HearingAidPerformanceLog(models.Model):
-    hearing_aid = models.ForeignKey(HearingAidModel, on_delete=models.CASCADE, related_name='performance_logs')
-    patient = models.ForeignKey(Patient, on_delete=models.CASCADE, related_name='performance_logs')
-    log_date = models.DateTimeField(default=timezone.now)
-    battery_level = models.IntegerField(null=True, blank=True, help_text="Battery level in %")
-    volume_adjustments = models.IntegerField(default=0, help_text="Number of manual volume changes")
-    performance_rating = models.IntegerField(choices=[(1, 'Poor'), (5, 'Excellent')], null=True, blank=True)
-    adjustments = models.TextField(blank=True, null=True)
 
+
+
+class HearingAidPerformanceLog(models.Model):
+    PERFORMANCE_RATING_CHOICES = [
+        (1, 'Very Poor'),
+        (2, 'Poor'),
+        (3, 'Average'),
+        (4, 'Good'),
+        (5, 'Excellent'),
+    ]
+    audiologist = models.ForeignKey('CustomUser', on_delete=models.CASCADE, null=True, blank=True)
+    hearing_aid = models.ForeignKey(HearingAidModel, on_delete=models.CASCADE,blank=True)
+    patient = models.ForeignKey(Patient, on_delete=models.CASCADE,blank=True)
+    log_date = models.DateTimeField(default=timezone.now)
+    battery_level = models.IntegerField(null=True, blank=True)
+    volume_adjustments = models.IntegerField(default=0)
+    performance_rating = models.IntegerField(
+        choices=PERFORMANCE_RATING_CHOICES,
+        null=True,
+        blank=True
+    )
+    adjustments = models.TextField(blank=True, null=True)
+    user_feedback = models.TextField(blank=True)
+
+    
+    
 
     

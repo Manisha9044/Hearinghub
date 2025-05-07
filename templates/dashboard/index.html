@@ -4,96 +4,136 @@
 
 <div class="page-wrapper">
     <div class="page-content">
-        
         <!-- Cards Row -->
         <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-4">
+        
+        
+        
 
-        <a href="{% url 'patient_list' %}" class="text-decoration-none">
-                <div class="col">
-                    <div class="card shadow-sm border-0">
+            <!-- Total Audiologist Card -->
+            <div class="col">
+                <a href="#" class="text-decoration-none">
+                    <div class="card shadow-sm border-0 h-100">
                         <div class="card-body">
                             <div class="d-flex align-items-center">
                                 <div>
                                     <h6 class="mb-0 text-secondary">Total Audiologist</h6>
                                     <h4 class="my-1" style="color: #0d6efd;">0</h4>
                                 </div>
-                                <div class="widgets-icons-2 rounded-circle bg-gradient-blues text-white ms-auto d-flex align-items-center justify-content-center" 
+                                <div class="widgets-icons-2 rounded-circle bg-gradient-blues text-white ms-auto d-flex align-items-center justify-content-center"
                                     style="width: 50px; height: 50px;">
-                                    <i class="fas fa-user-injured fa-lg" ></i>
+                                    <i class="fas fa-user-doctor fa-lg"></i>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </a>
-            
-            
+                </a>
+            </div>
+                
+                
             <!-- Total Patients Card -->
-            <a href="{% url 'patient_list' %}" class="text-decoration-none">
-                <div class="col">
-                    <div class="card shadow-sm border-0">
+            <div class="col">
+                <a href="{% url 'patient_list' %}" class="text-decoration-none">
+                    <div class="card shadow-sm border-0 h-100">
                         <div class="card-body">
                             <div class="d-flex align-items-center">
                                 <div>
                                     <h6 class="mb-0 text-secondary">Total Patients</h6>
-                                    <h4 class="my-1" style="color: #0d6efd;">{{ totapatients }}</h4>
+                                    <h4 class="my-1" style="color: #0d6efd;">{{ total_patients }}</h4>
                                 </div>
-                                <div class="widgets-icons-2 rounded-circle bg-gradient-blues text-white ms-auto d-flex align-items-center justify-content-center" 
+                                <div class="widgets-icons-2 rounded-circle bg-gradient-blues text-white ms-auto d-flex align-items-center justify-content-center"
                                     style="width: 50px; height: 50px;">
-                                    <i class="fas fa-user-injured fa-lg" ></i>
+                                    <i class="fas fa-user-injured fa-lg"></i>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </a>
-            <a href="{% url 'patient_list' %}" class="text-decoration-none">
-                <div class="col">
-                    <div class="card shadow-sm border-0">
+                </a>
+            </div>
+
+            <!-- Total Suppliers Card -->
+            <div class="col">
+                <a href="{% url 'supplier_list' %}" class="text-decoration-none">
+                    <div class="card shadow-sm border-0 h-100">
                         <div class="card-body">
                             <div class="d-flex align-items-center">
                                 <div>
-                                    <h6 class="mb-0 text-secondary">Total Supplier</h6>
-                                    <h4 class="my-1" style="color: #0d6efd;">0</h4>
+                                    <h6 class="mb-0 text-secondary">Total Suppliers</h6>
+                                    <h4 class="my-1" style="color: #0d6efd;">{{ total_suppliers }}</h4>
                                 </div>
-                                <div class="widgets-icons-2 rounded-circle bg-gradient-blues text-white ms-auto d-flex align-items-center justify-content-center" 
+                                <div class="widgets-icons-2 rounded-circle bg-gradient-blues text-white ms-auto d-flex align-items-center justify-content-center"
                                     style="width: 50px; height: 50px;">
-                                    <i class="fas fa-user-injured fa-lg" ></i>
+                                    <i class="fas fa-industry fa-lg"></i>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </a>
-            
-            
-           
-            <a href="{% url 'appointment_list' %}" class="text-decoration-none">
-            <div class="col">
-                <div class="card shadow-sm border-0">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center">
-                            <div>
-                                <h6 class="mb-0 text-secondary">Total Appointments</h6>
-                               <h4 class="my-1" style="color: #0d6efd;">{{ totalappointments }}</h4>
-                            </div>
-                            <div class="widgets-icons-2 rounded-circle bg-gradient-blues text-white ms-auto d-flex align-items-center justify-content-center" 
-                            style="width: 50px; height: 50px;">
-                                <i class="bx bx-calendar"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                </a>
             </div>
 
-        </div> 
-        </a>
+            <!-- Total Appointments Card -->
+            <div class="col">
+                <a href="{% url 'appointment_list' %}" class="text-decoration-none">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div>
+                                    <h6 class="mb-0 text-secondary">Total Appointments</h6>
+                                    <h4 class="my-1" style="color: #0d6efd;">{{ total_appointments }}</h4>
+                                </div>
+                                <div class="widgets-icons-2 rounded-circle bg-gradient-blues text-white ms-auto d-flex align-items-center justify-content-center"
+                                    style="width: 50px; height: 50px;">
+                                    <i class="bx bx-calendar"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    
 
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">Recent Patients</h5>
+            </div>
         
-            
+        
 
+            <div class="card-body">
+				
+					<div class="table-responsive">
+						<table class="table table-borderless table-striped" >
+							<thead>
+								<tr>
+									<th>Sr No</th>
+									<th>Patient ID</th>
+                                    <th>Full Name</th>
+									<th>Email</th>
+                                    <th>Phone Number</th>
+									
+								</tr>
+							</thead>
+							<tbody>
+								{% for patient in recent_patients %}
+								<tr>
+									<td>{{ forloop.counter }}</td>
+									<td>{{patient.patient_genid}}</td>
+                                    <td>{{ patient.first_name }} {{ patient.last_name }}</td>
+									<td>{{ patient.user.email }}</td>
+                                    <td>{{ patient.user.phone_number }}</td>
+								</tr>
+								{% endfor %}
+							</tbody>
+						</table>
+					</div>
+                </div>
+    </div>              
     </div> <!-- end page-content -->
 </div> <!-- end page-wrapper -->
+
+
+
 
 <!-- SweetAlert Notifications -->
 <script>

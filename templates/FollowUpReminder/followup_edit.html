@@ -1,0 +1,148 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+    .flatpickr-day.sunday {
+        color: red !important;
+    }
+</style>
+
+<div class="wrapper">
+  <div class="page-wrapper">
+    <div class="page-content">
+
+      <!-- Page Heading -->
+      <div class="main-page-hd mb-4">
+        <div class="d-flex align-items-center">
+          <div>
+            <a href="{% url 'followup_reminder_list' %}" class="btn btn-link pe-0">
+              <i class="fa fa-caret-left"></i>
+            </a>
+          </div>
+          <div>
+            <h4 class="mb-0">Update Follow-Up & Reminder</h4>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Card -->
+      <div class="card">
+        <div class="card-body">
+          <form method="POST">
+            {% csrf_token %}
+            <div class="row g-4">
+
+              <!-- Patient -->
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="patient" class="form-label">Select Patient</label>
+                  <select class="form-select" name="patient" id="patient" required>
+                    <option value="" disabled {% if not reminder.patient %}selected{% endif %}>-- Select Patient --</option>
+                    {% for patient in patients %}
+                      <option value="{{ patient.id }}" {% if reminder.patient and patient.id == reminder.patient.id %}selected{% endif %}>
+                        {{ patient.first_name }} {{ patient.last_name }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+
+              <!-- Audiologist -->
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="audiologist" class="form-label">Select Audiologist</label>
+                  <select class="form-select" name="audiologist" id="audiologist">
+                    <option value="" disabled {% if not reminder.audiologist %}selected{% endif %}>-- Select Audiologist --</option>
+                    {% for aud in audiologists %}
+                      <option value="{{ aud.id }}" {% if reminder.audiologist and aud.id == reminder.audiologist.id %}selected{% endif %}>
+                        {{ aud.first_name }} {{ aud.last_name }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+
+              <!-- Scheduled Date -->
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="scheduled_date" class="form-label">Scheduled Date</label>
+                  <input type="date" name="scheduled_date" id="scheduled_date"
+                         value="{{ reminder.scheduled_date|date:'Y-m-d' }}" class="form-control" required>
+                </div>
+              </div>
+
+           
+              <!-- Reminder Type -->
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="reminder_type" class="form-label">Reminder Type</label>
+                  <select name="reminder_type" id="|datereminder_type" class="form-select" required>
+                    <option value="" disabled {% if not reminder.reminder_type %}selected{% endif %}>-- Select Reminder Type --</option>
+                    <option value="call" {% if reminder.reminder_type == 'call' %}selected{% endif %}>Call</option>
+                    <option value="visit" {% if reminder.reminder_type == 'visit' %}selected{% endif %}>Visit</option>
+                    <option value="checkup" {% if reminder.reminder_type == 'checkup' %}selected{% endif %}>Check-Up</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Status -->
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="status" class="form-label">Status</label>
+                  <select name="status" id="status" class="form-select" required>
+                    <option value="" disabled {% if not reminder.status %}selected{% endif %}>-- Select Reminder Status --</option>
+                    <option value="pending" {% if reminder.status == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="done" {% if reminder.status == 'done' %}selected{% endif %}>Done</option>
+                    <option value="cancelled" {% if reminder.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Notes -->
+              <div class="col-md-12">
+                <div class="form-group">
+                  <label for="notes" class="form-label">Notes</label>
+                  <textarea name="notes" id="notes" class="form-control" rows="3">{{ reminder.notes }}</textarea>
+                </div>
+              </div>
+
+              <!-- Submit Button -->
+              <div class="mt-4 text-end">
+                <button type="submit" class="btn btn-primary px-5">
+                  <i class="zmdi zmdi-plus me-1"></i> Update Follow-Up
+                </button>
+              </div>
+
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- Flatpickr Script -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    flatpickr("#scheduled_date", {
+        dateFormat: "Y-m-d",
+        minDate: "today",
+        onDayCreate: function(dObj, dStr, fp, dayElem) {
+            if (dayElem.dateObj.getDay() === 0) {
+                dayElem.classList.add("sunday");
+            }
+        },
+        disable: [
+            function(date) {
+                return date.getDay() === 0; // Disable Sundays
+            }
+        ]
+    });
+</script>
+{% endblock %}
+
