@@ -31,6 +31,7 @@
                                     <th>Email</th>
                                     <th>Patient Test Reports</th>
                                     <th>Patient Fitting Reports</th>
+                                    <th>Compatibility</th>
                                     <th>Action</th>
                                 </tr>
                             </thead>
@@ -50,6 +51,13 @@
                                             <i class="fas fa-notes-medical" style="font-size: 20px;"></i>
                                         </a>
                                     </td>
+
+                                    <td>
+                                        <a href="{% url 'Compatibledata' data.id %}">
+                                           <i class="fas fa-info-circle" style="font-size: 20px;"></i>
+                                        </a>
+                                    </td>
+
                                     <td>
                                         <a href="{% url 'details_patient' data.id %}">
                                             <i class="fas fa-eye text-primary"></i>

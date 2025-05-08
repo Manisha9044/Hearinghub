@@ -51,9 +51,6 @@ class CustomUserManager(BaseUserManager):
         extra_fields.setdefault('is_supplier',False)
         return self.create_user(email=email,password=password,phone_number=None,role="Admin",user_type="Admin",**extra_fields)
    
-
-
-   
     
 class CustomUser(AbstractBaseUser):
     USER_TYPE_CHOICES = (
@@ -181,8 +178,8 @@ class HearingAidModel(models.Model):
 
 class FittingConfiguration(models.Model):
     patient = models.ForeignKey(Patient, on_delete=models.CASCADE, related_name="fittings")
-    hearing_aid = models.ForeignKey(HearingAidModel, on_delete=models.SET_NULL, null=True, blank=True)
-    audiologist = models.ForeignKey(CustomUser,on_delete=models.SET_NULL,null=True,blank=True)
+    hearing_aid = models.ForeignKey(HearingAidModel, on_delete=models.CASCADE, null=True, blank=True)
+    audiologist = models.ForeignKey(CustomUser,on_delete=models.CASCADE,null=True,blank=True)
     frequency = models.IntegerField(null=True,blank=True)
     gain = models.FloatField(null=True,blank=True)
     configuration_date = models.DateTimeField(auto_now_add=True,null=True,blank=True)
@@ -246,6 +243,15 @@ class HearingAidPerformanceLog(models.Model):
     )
     adjustments = models.TextField(blank=True, null=True)
     user_feedback = models.TextField(blank=True)
+
+
+
+# class Audiogram(models.Model):
+#     patient = models.ForeignKey(Patient, on_delete=models.CASCADE, related_name='audiograms')
+#     frequency = models.IntegerField(help_text='In Hz, e.g. 1000')
+#     hearing_loss_db = models.IntegerField(help_text='Loss in dB, e.g. 60')
+#     ear = models.CharField(max_length=5, choices=[('left', 'Left'), ('right', 'Right')])
+
 
     
     

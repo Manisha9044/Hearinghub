@@ -15,9 +15,9 @@
 <body>
     <div class="header">
         <h2>Fitting Patient Report</h2>
-        {% comment %} <p>Contact Info • Address • Phone</p> {% endcomment %}
+        {# <p>Contact Info • Address • Phone</p> #}
         <hr />
-    </div> 
+    </div>
 
     <div class="content">
         <p><strong>Patient Name:</strong> {{ patient.first_name }} {{ patient.last_name }}</p>
@@ -28,30 +28,26 @@
             <div class="section-title">Fitting Details</div>
             <table>
                 <tr>
-                    <th>Device</th>
-                    <th>Brand</th>
+                 <th>Device</th>
+                    <th>Brand</th> 
                     <th>Frequency</th>
                     <th>Gain</th>
                 </tr>
                 <tr>
                     <td>{{ fitting.hearing_aid.name }}</td>
-                    <td>{{ fitting.hearing_aid.brand }}</td>
+                    <td>{{ fitting.hearing_aid.brand }}</td> 
                     <td>{{ fitting.frequency }}</td>
                     <td>{{ fitting.gain }} dB</td>
                 </tr>
             </table>
 
-
-           <p><strong>Audiologist Name:</strong>{{ fitting.audiologist.first_name }} {{ fitting.audiologist.last_name }}</p>
-
-            <p><strong>Notes:</strong>{{ fitting.notes }}</p>
-
-            
+            <p><strong>Audiologist Name:</strong> {{ fitting.audiologist.first_name }} {{ fitting.audiologist.last_name }}</p>
+            <p><strong>Notes:</strong> {{ fitting.notes }}</p>
 
             {% if fitting.reports.all %}
                 <div class="section-title">Fitting Reports</div>
                 {% for report in fitting.reports.all %}
-                    <p><strong>Title:</strong> {{ report.reprt_title }}</p>
+                    <p><strong>Title:</strong> {{ report.report_title }}</p>
                     <p><strong>Recommendations:</strong> {{ report.recommendations }}</p>
                     <p><strong>Report Date:</strong> {{ report.created_at|date:"Y-m-d" }}</p>
                 {% endfor %}

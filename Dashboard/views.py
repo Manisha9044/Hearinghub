@@ -20,6 +20,10 @@ import json
 import io
 import base64
 
+        
+from django.db.models import CharField
+from django.db.models.functions import Cast 
+
 # Create your views here.
 @method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class IndexView(View):
@@ -277,24 +281,34 @@ class PatientExportView(View):
         patients = Patient.objects.all().order_by('-user')
         test_reports = HearingTest.objects.select_related('patient')
         fit_configs = FittingConfiguration.objects.select_related('patient')
+        reminders = FollowUpReminder.objects.select_related('patient')
+        performances = HearingAidPerformanceLog.objects.select_related('patient')
         
         patient_reports = {}
         for report in test_reports:
             patient_reports.setdefault(report.patient.id, []).append(report)
 
-        # Group fitting configurations by patient ID
+        
         patient_fittings = {}
         for fit in fit_configs:
             patient_fittings.setdefault(fit.patient.id, []).append(fit)
 
-        # Prepare the context for rendering the PDF
+        patient_reminders = {}
+        for reminder in reminders:
+            patient_reminders.setdefault(reminder.patient.id, []).append(reminder)
+
+        patient_performances = {}
+        for performance in performances:
+            patient_performances.setdefault(performance.patient.id, []).append(performance)    
+    
         context = {
             'patients': patients,
             'patient_reports': patient_reports,
-            'patient_fittings': patient_fittings
+            'patient_fittings': patient_fittings,
+            'patient_reminders':patient_reminders,
+            'patient_performances':patient_performances,
         }
 
-        # Load the HTML template for the PDF
         template_path = 'PatientList/patient_pdf_template.html'
         template = get_template(template_path)
         html = template.render(context)
@@ -308,6 +322,135 @@ class PatientExportView(View):
             return HttpResponse(f'Error generating PDF: <pre>{html}</pre>')
         return response
 
+def is_hearing_aid_compatible(patient: Patient, hearing_aid: HearingAidModel) -> bool:
+    """
+    Check if a hearing aid's gain range supports the patient's latest hearing test gain range.
+    """
+    hearing_test = HearingTest.objects.filter(patient=patient).order_by('-test_date').first()
+    if not hearing_test:
+        return False
+    if (
+        hearing_test.min_gain is not None and hearing_test.max_gain is not None and
+        hearing_aid.min_gain is not None and hearing_aid.max_gain is not None
+    ):
+        return (
+            hearing_aid.min_gain <= hearing_test.min_gain and #Comparing min_gain: 10 <= 12 --> True
+            hearing_aid.max_gain >= hearing_test.max_gain#Comparing min_gain: 10 <= 12 --> True
+        )
+    return False
+
+class CompatibleHearingAidsView(View):
+    def get(self, request, patient_id):
+        try:
+            patient = Patient.objects.get(id=patient_id)  
+        except Patient.DoesNotExist:
+            messages.error(request,"Patient not found")
+            return redirect('patient_list')
+
+        hearing_aids = HearingAidModel.objects.all()
+
+        compatible_aids = [
+            aid for aid in hearing_aids if is_hearing_aid_compatible(patient, aid)
+        ]
+
+        return render(request, 'PatientList/compatible_aids.html', {
+            'patient': patient,
+            'compatible_aids': compatible_aids,
+        })    
+
+class HearingTestReportView(View):
+
+    @staticmethod
+    def render_to_pdf(template_src, context_dict={}):
+        template = get_template(template_src)
+        html = template.render(context_dict)
+        response = HttpResponse(content_type='application/pdf')
+        pisa_status = pisa.CreatePDF(html, dest=response)
+        if pisa_status.err:
+            return HttpResponse('PDF generation error <pre>' + html + '</pre>')
+        return response
+
+    def create_audiogram_chart(self, left_threshold, left_frequency, right_threshold, right_frequency):
+        fig, ax = plt.subplots()
+
+        # Plotting the audiogram data
+        ax.plot(left_frequency, left_threshold, 'bo-', label='Left Ear', markersize=5)
+        ax.plot(right_frequency, right_threshold, 'ro-', label='Right Ear', markersize=5)
+
+        # Set labels and title
+        ax.set_xlabel('Frequency (Hz)')
+        ax.set_ylabel('Threshold (dB)')
+        ax.set_title('Audiogram Chart')
+        ax.legend()
+
+        # Save the plot to a BytesIO object
+        img_stream = io.BytesIO()  # BytesIO used to handle binary data in memory as a file-like object.
+        plt.savefig(img_stream, format='png')
+        img_stream.seek(0)
+
+        # Convert the image data to base64
+        img_base64 = base64.b64encode(img_stream.getvalue()).decode('utf-8')
+        img_url = f'data:image/png;base64,{img_base64}'
+        return img_url
+
+    def get(self, request, patient_id):
+        patient = Patient.objects.get(id=patient_id)
+        test = HearingTest.objects.filter(patient=patient).select_related('audiologist').order_by('-updated_at').first()
+        
+        if not test:
+            messages.error(request,"No hearing test records found for this patient.")
+            return redirect('patient_list')
+
+        # Generate the audiogram chart
+        left_threshold = [test.left_ear_threshold]  
+        left_frequency = [test.left_ear_frequency]  
+        right_threshold = [test.right_ear_threshold]  
+        right_frequency = [test.right_ear_frequency]  
+        
+        audiogram_chart = self.create_audiogram_chart(left_threshold, left_frequency, right_threshold, right_frequency)
+
+        context = {
+            'patient': patient,
+            'hearing_tests': [test],
+            'audiogram_chart': audiogram_chart,
+        }
+
+        return self.render_to_pdf('PatientList/report_template.html', context)
+    
+
+class FittingReportPDFView(View):
+    def get(self, request, patient_id):
+        
+        patient = Patient.objects.get(id=patient_id)
+        fittings = (
+            FittingConfiguration.objects
+            .filter(patient=patient)
+            .select_related('hearing_aid', 'audiologist')
+            .prefetch_related('simulations', 'reports')
+        )
+        print(fittings,'fittings')
+        if not fittings:
+            messages.error(request,"No fittings records found for this patient.")
+            return redirect('patient_list')
+
+        context = {
+            'patient': patient,
+            'fittings': fittings,
+            'now': timezone.now()
+        }
+
+        template = get_template('PatientList/fitting_report.html')
+        html = template.render(context)
+
+        response = HttpResponse(content_type='application/pdf')
+        response['Content-Disposition'] = f'attachment; filename="{patient.first_name}_fitting_report.pdf"'
+
+        pisa_status = pisa.CreatePDF(html, dest=response)
+
+        if pisa_status.err:
+            return HttpResponse(f'PDF generation error: <pre>{html}</pre>')
+        return response
+   
 
 class AppointmentList(View):
     def get(self,request):
@@ -409,88 +552,6 @@ class HearingTestList(View):
         hearingtestdata = HearingTest.objects.all()
         return render(request,'HearingTest/Hearing-test-list.html',{'hearingtestdata':hearingtestdata,'active4':'active'})
 
-
-
-class CompatibleHearingAidCatalogView(View):
-    template_name = 'HearingTest/compatible_catalog.html'
-
-    def get(self, request, id):
-        test = HearingTest.objects.get(id=id)
-        test_min_gain = test.min_gain or 0
-        test_max_gain = test.max_gain or 0
-        aids = HearingAidModel.objects.filter(
-            min_gain__lte=test_max_gain,
-            max_gain__gte=test_min_gain
-        )
-        context = {
-            'test': test,
-            'aids': aids,
-            
-        }
-        return render(request, self.template_name, context)
-    
-
-
-class HearingTestReportView(View):
-
-    @staticmethod
-    def render_to_pdf(template_src, context_dict={}):
-        template = get_template(template_src)
-        html = template.render(context_dict)
-        response = HttpResponse(content_type='application/pdf')
-        pisa_status = pisa.CreatePDF(html, dest=response)
-        if pisa_status.err:
-            return HttpResponse('PDF generation error <pre>' + html + '</pre>')
-        return response
-
-    def create_audiogram_chart(self, left_threshold, left_frequency, right_threshold, right_frequency):
-        fig, ax = plt.subplots()
-
-        # Plotting the audiogram data
-        ax.plot(left_frequency, left_threshold, 'bo-', label='Left Ear', markersize=5)
-        ax.plot(right_frequency, right_threshold, 'ro-', label='Right Ear', markersize=5)
-
-        # Set labels and title
-        ax.set_xlabel('Frequency (Hz)')
-        ax.set_ylabel('Threshold (dB)')
-        ax.set_title('Audiogram Chart')
-        ax.legend()
-
-        # Save the plot to a BytesIO object
-        img_stream = io.BytesIO()  # BytesIO used to handle binary data in memory as a file-like object.
-        plt.savefig(img_stream, format='png')
-        img_stream.seek(0)
-
-        # Convert the image data to base64
-        img_base64 = base64.b64encode(img_stream.getvalue()).decode('utf-8')
-        img_url = f'data:image/png;base64,{img_base64}'
-        return img_url
-
-    def get(self, request, patient_id):
-        patient = Patient.objects.get(id=patient_id)
-        test = HearingTest.objects.filter(patient=patient).select_related('audiologist').order_by('-updated_at').first()
-        
-        if not test:
-            messages.error(request,"No hearing test records found for this patient.")
-            return redirect('patient_list')
-
-        # Generate the audiogram chart
-        left_threshold = [test.left_ear_threshold]  
-        left_frequency = [test.left_ear_frequency]  
-        right_threshold = [test.right_ear_threshold]  
-        right_frequency = [test.right_ear_frequency]  
-        
-        audiogram_chart = self.create_audiogram_chart(left_threshold, left_frequency, right_threshold, right_frequency)
-
-        context = {
-            'patient': patient,
-            'hearing_tests': [test],
-            'audiogram_chart': audiogram_chart,
-        }
-
-        return self.render_to_pdf('PatientList/report_template.html', context)
-    
-   
            
 class AddHearingTest(View):
     def get(self, request):
@@ -698,7 +759,6 @@ class EditHearingTest(View):
             messages.error(request, f'Error: {str(e)}')
             return self.get(request, id)
 
-        
        
 class DeleteHearingTest(View):
     def get(self,request,id):
@@ -820,12 +880,6 @@ class DetailsHearingTest(View):
         return self.get(request, id)
 
 
-    
-    
-
-     
-    
-
 class SupplierList(View):
     def get(self,request):
         supplierdata = Supplier.objects.all()
@@ -908,8 +962,7 @@ class DeleteSupplierList(View):
         supplierdata.delete()
         messages.success(request,'Delete supplier  data successfully')
         return redirect('supplier_list')
-    
-
+   
 class SupplierActiveInactive(View):
     def post(self,request,id):
         try:
@@ -920,10 +973,8 @@ class SupplierActiveInactive(View):
             return redirect('supplier_list')
         
         except (Supplier.DoesNotExist, CustomUser.DoesNotExist):
-            return redirect('supplier_list')      
-        
-from django.db.models import CharField
-from django.db.models.functions import Cast    
+            return redirect('supplier_list')    
+    
                
 class HearingAidList(View):
     def get(self,request):
@@ -942,8 +993,6 @@ class HearingAidList(View):
                 price_str=Cast('price', CharField())
             ).filter(price_str__startswith=price_filter)
         return render(request,'HearingAid/List-HearingAid.html',{'hearingAiddata':hearingAiddata,'active6':'active'})
-    
-
 
 class AddHearingAidView(View):
     def get(self, request):
@@ -1028,7 +1077,6 @@ class DeleteHearingAidView(View):
         return redirect('hearing_aid_list') 
 
 
-
 class DetailsHearingAidView(View):
     def get(self, request,id):
         aidmodeldata = HearingAidModel.objects.get(id=id)
@@ -1070,7 +1118,6 @@ class FittingConfigurationList(View):
         return render(request,'FitAndConfigrations/fittinglist.html',{'fittingdata':fittingdata,'active7':'active'})
 
 
-   
 class FittingConfigurationCreateView(View):
     def get(self, request):
         patients = Patient.objects.all()
@@ -1252,90 +1299,11 @@ class DeleteRealTimeSimulation(View):
         messages.success(request,'Delete realtime simulation data successfully')
         return redirect('realtime_simulation_list')      
 
-class FittingReportPDFView(View):
-    def get(self, request, patient_id):
-        
-        patient = Patient.objects.get(id=patient_id)
-        fittings = (
-            FittingConfiguration.objects
-            .filter(patient=patient)
-            .select_related('hearing_aid', 'audiologist')
-            .prefetch_related('simulations', 'reports')
-        )
-        if not fittings:
-            messages.error(request,"No fittings records found for this patient.")
-            return redirect('patient_list')
-
-        context = {
-            'patient': patient,
-            'fittings': fittings,
-            'now': timezone.now()
-        }
-
-        template = get_template('PatientList/fitting_report.html')
-        html = template.render(context)
-
-        response = HttpResponse(content_type='application/pdf')
-        response['Content-Disposition'] = f'attachment; filename="{patient.first_name}_fitting_report.pdf"'
-
-        pisa_status = pisa.CreatePDF(html, dest=response)
-
-        if pisa_status.err:
-            return HttpResponse(f'PDF generation error: <pre>{html}</pre>')
-        return response
-
-
-def is_compatible(hearing_aid, hearing_test):
-    try:
-        if hearing_aid.min_frequency is None or hearing_aid.max_frequency is None:
-            raise ValueError("Missing frequency range in model fields")
-
-        freq_compatible = (
-            hearing_aid.min_frequency <= hearing_test.left_ear_frequency <= hearing_aid.max_frequency
-        )
-
-        if all([
-            hearing_test.min_gain is not None,
-            hearing_test.max_gain is not None,
-            hearing_aid.min_gain is not None,
-            hearing_aid.max_gain is not None
-        ]):
-            gain_compatible = (
-                hearing_aid.min_gain <= hearing_test.min_gain and
-                hearing_aid.max_gain >= hearing_test.max_gain
-            )
-        else:
-            gain_compatible = True
-
-        return freq_compatible and gain_compatible
-
-    except Exception as e:
-        print(f"Compatibility check error: {e}")
-        return False
-class CompatibleHearingAidsView(View):
-    def get(self, request, patient_id):
-      
-        patient = Patient.objects.get(id=patient_id)
-        test = HearingTest.objects.filter(patient=patient).last()
-        aids = HearingAidModel.objects.all()
-
-        compatible = []
-        if test:
-            compatible = [aid for aid in aids if is_compatible(aid, test)]
-            print(compatible)
-
-        return render(request, 'HearingTest/compatible_catalog.html', {
-            'aids': compatible,
-            'patient': patient,
-        })
-
 class FollowUpReminderList(View):
     def get(self,request):
         Reminderdata = FollowUpReminder.objects.all()
         return render(request,'FollowUpReminder/followup_list.html',
                       {'Reminderdata':Reminderdata,'active9':'active'}) 
-
-
 
 class AddFollowUpReminder(View):
     def get(self, request):
@@ -1371,8 +1339,7 @@ class AddFollowUpReminder(View):
         )
         messages.success(request, "Follow-up reminder added successfully.")
         return redirect('followup_reminder_list')  
-       
-
+    
 class UpdateFollowUpReminder(View):
     def get(self, request, id):
         reminder = FollowUpReminder.objects.get(id=id)
@@ -1588,3 +1555,6 @@ class DetailsHearingAidPerformance(View):
         hearingperformance.user_feedback = user_feedback
         hearingperformance.save()
         return redirect('hearing_performance_listdata')    
+    
+
+    

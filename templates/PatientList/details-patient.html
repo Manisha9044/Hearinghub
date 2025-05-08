@@ -199,13 +199,15 @@
                         <h5 class="mb-0">Hearing Test Results</h5>
                     </div>
                     <div class="card-body">
+                    {% if hearing_tests %}
                        
-                    {% comment %} {% if hearing_tests %} {% endcomment %}
+                    
                         <div id="editor">
+                       
                             {% comment %} {% for test in hearing_tests %} {% endcomment %}
                                 <div class="mb-4 p-3 border rounded shadow-sm">
 
-                                <p><strong>First Name:</strong> {{ hearing_tests.patient.first_name }}</p>
+                                 <p><strong>First Name:</strong> {{ hearing_tests.patient.first_name }}</p>
                                     <p><strong>Last Name:</strong> {{ hearing_tests.patient.last_name }}</p>
 
                                     <p><strong>Date of Birth:</strong> {{ hearing_tests.patient.date_of_birth }}</p>
@@ -232,10 +234,9 @@
                                 </div>
                             {% comment %} {% endfor %} {% endcomment %}
                         </div>
-                    {% comment %} {% else %}
+                    {% else %}
                         <p>No hearing tests found for this patient.</p>
-                    {% endif %} {% endcomment %}
-                
+                    {% endif %} 
                     </div>
                 </div>
             </div>

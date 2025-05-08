@@ -21,6 +21,7 @@ urlpatterns = [
     path('delete-patient/<int:id>',DeletePatient.as_view(),name='delete_patient'),  
     path('details-patient/<int:id>',PatientDetailCombinedView.as_view(),name='details_patient'), 
     path('patient-export',PatientExportView.as_view(),name='patient_exportdata'),
+    path('Compatible/<int:patient_id>',CompatibleHearingAidsView.as_view(),name='Compatibledata'), 
     path('report/<int:patient_id>/', HearingTestReportView.as_view(), name='generate_report'),
     path('patient/<int:patient_id>/', FittingReportPDFView.as_view(), name='fittind_data'),
 
@@ -76,7 +77,7 @@ urlpatterns = [
     path('details-hearing-performance/<int:id>',DetailsHearingAidPerformance.as_view(),name='details_hearing_performance'),  
 
     path('admin-logout/',AdminLogoutView.as_view(),name='admin_logout'),
-
+    
 ] 
 
  

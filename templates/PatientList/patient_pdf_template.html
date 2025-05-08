@@ -24,6 +24,8 @@
                 <th>Address</th>
                 <th>Test Reports</th>
                 <th>Fitting Configurations</th>
+                <th>Follow-Up Reminder</th>
+                <th>HearingAid Performance</th>
             </tr>
         </thead>
         <tbody>
@@ -70,6 +72,51 @@
                                 </ul>
                             {% else %}
                                 No fitting configurations
+                            {% endif %}
+                        {% endwith %}
+                    </td>
+
+                    <td>
+                        {% with patient_reminders|get_item:patient.id as reminders %}
+                            {% if reminders %}
+                                <ul>
+                                    {% for reminder in reminders %}
+                                        <li>
+                                            Scheduled Date: {{ reminder.scheduled_date|date:"d M Y" }}<br>
+                                            Audiologist : {{ reminder.audiologist.first_name }} {{ reminder.audiologist.last_name }}<br>
+                                            Reminder Type : {{ reminder.reminder_type }}<br>
+                                            Status : {{ reminder.status }}<br>
+                                            Notes: {{ reminder.notes }}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+    
+                            {% else %}
+                                No follow-up reminder
+                            {% endif %}
+                        {% endwith %}
+                    </td>
+                    <td>
+                        {% with patient_performances|get_item:patient.id as performances %}
+                            {% if performances %}
+                                <ul>
+                                    {% for performance in performances %}
+                                        <li>
+                                            Hearing-Aid: {{performance.hearing_aid.name}}
+                                            Log Date: {{ performance.log_date|date:"d M Y" }}<br>
+                                            Audiologist : {{ performance.audiologist.first_name }} {{ reminder.audiologist.last_name }}<br>
+                                            Battery-Level : {{ performance.battery_level }}<br>
+                                            Volume-Adjustments : {{ performance.volume_adjustments }}<br>
+                                            Rating: {{ performance.performance_rating }}
+
+                                            Adjustments : {{ performance.adjustments }}<br>
+                                            Feedback: {{ performance.user_feedback }}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+    
+                            {% else %}
+                                No follow-up reminder
                             {% endif %}
                         {% endwith %}
                     </td>
