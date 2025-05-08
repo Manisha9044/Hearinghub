@@ -19,8 +19,6 @@ import uuid
 import json
 import io
 import base64
-
-        
 from django.db.models import CharField
 from django.db.models.functions import Cast 
 
@@ -61,7 +59,7 @@ class AdminLogin(View):
         messages.error(request, 'Wrong email  and Password')
         return render(request, 'dashboard/admin-login.html')
     
-        
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')   
 class AdminUpdateProfile(View):
     def get(self,request):
         if request.user.is_superuser:
@@ -90,7 +88,7 @@ class AdminUpdateProfile(View):
         messages.success(request,'User Profile Updated Successfully!!')
         return redirect('index')      
     
-
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class Admin_changepassword(View):
     def get(self,request):
         return render(request,'dashboard/admin-reset-password.html')
@@ -108,18 +106,20 @@ class Admin_changepassword(View):
             messages.error(request, 'New password and confirm password do not match.')
             return render(request, 'dashboard/admin-reset-password.html')  
 
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class AdminLogoutView(View):
     def get(self, request):
             logout(request)
             messages.success(request, 'Logout successfully.')
             return redirect('admin_login')    
     
-
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class PatientList(View):
     def get(self,request):
         Patientdata = Patient.objects.all()
         return render(request,'PatientList/Patient-details.html',{'Patientdata':Patientdata,'active2':'active'})
-    
+
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')    
 class AddPatient(View):
     def get(self, request):
         patientdata = CustomUser.objects.filter(is_patient=True, user_type="Patient")
@@ -181,6 +181,8 @@ class AddPatient(View):
             if not Patient.objects.filter(patient_genid=patient_genid).exists():
                 return patient_genid
 
+
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class EditPatient(View):
     def get(self,request,id):
         Patientdata = Patient.objects.get(id=id)  
@@ -220,10 +222,13 @@ class EditPatient(View):
             messages.success(request, 'Patient profile updated successfully!')
             return redirect('patient_list')
         except Exception as e:
-            # Handle errors
+            # Handle errors 
+
+
             messages.error(request, f"Error updating Patient: {str(e)}")
             return redirect('edit_patient', id=id) 
-       
+
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')       
 class DeletePatient(View):
     def get(self,request,id):
         Patientdata = Patient.objects.get(id=id)
@@ -231,6 +236,7 @@ class DeletePatient(View):
         messages.success(request, 'Patient Deleted successfully!')
         return redirect('patient_list') 
 
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class PatientDetailCombinedView(View):
     def get(self, request, id):
         patient = Patient.objects.get(id=id)
@@ -276,6 +282,7 @@ class PatientDetailCombinedView(View):
         messages.success(request, 'Patient data edited successfully!')
         return redirect('patient_list')
     
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')    
 class PatientExportView(View):
     def get(self, request):
         patients = Patient.objects.all().order_by('-user')
@@ -339,6 +346,7 @@ def is_hearing_aid_compatible(patient: Patient, hearing_aid: HearingAidModel) ->
         )
     return False
 
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class CompatibleHearingAidsView(View):
     def get(self, request, patient_id):
         try:
@@ -358,6 +366,7 @@ class CompatibleHearingAidsView(View):
             'compatible_aids': compatible_aids,
         })    
 
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class HearingTestReportView(View):
 
     @staticmethod
@@ -417,7 +426,7 @@ class HearingTestReportView(View):
 
         return self.render_to_pdf('PatientList/report_template.html', context)
     
-
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class FittingReportPDFView(View):
     def get(self, request, patient_id):
         
@@ -451,12 +460,14 @@ class FittingReportPDFView(View):
             return HttpResponse(f'PDF generation error: <pre>{html}</pre>')
         return response
    
-
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class AppointmentList(View):
     def get(self,request):
         appointmentdata = Appointment.objects.all()
         return render(request,'Manage-Appoinment/Appointment-list.html',{'appointmentdata':appointmentdata,'active3':'active'})
-        
+
+
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class AddAppointment(View):
     def get(self,request):
         patients = Patient.objects.all()
@@ -514,14 +525,16 @@ class EditAppointment(View):
         appointdata.save()
         messages.success(request, 'Appointment updated successfully!')
         return redirect('appointment_list')
-    
+
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')    
 class DeleteAppointment(View):
     def get(self,request,id):
         appointdata = Appointment.objects.get(id=id)
         appointdata.delete()
         messages.success(request,'Delete appointment successfully')
         return redirect('appointment_list')
-    
+
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')    
 class DetailsAppointment(View):
     def get(self,request,id):
         appointdata = Appointment.objects.get(id=id)  
@@ -546,13 +559,15 @@ class DetailsAppointment(View):
         messages.success(request, 'Appointment Edit data successfully!')
         return redirect('appointment_list')  
     
-
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class HearingTestList(View):
     def get(self,request):
         hearingtestdata = HearingTest.objects.all()
         return render(request,'HearingTest/Hearing-test-list.html',{'hearingtestdata':hearingtestdata,'active4':'active'})
 
-           
+
+
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class AddHearingTest(View):
     def get(self, request):
         patients = Patient.objects.all()
@@ -600,7 +615,7 @@ class AddHearingTest(View):
             else:
                 hearing_loss_range = 'Profound'
 
-            # Generate audiogram chart
+            # Generate audiogram chart 
             fig, ax = plt.subplots(figsize=(6, 4))
             ax.plot([left_ear_frequency, right_ear_frequency], [left_ear_threshold, right_ear_threshold], marker='o')
             ax.set_title('Audiogram Chart')
@@ -614,7 +629,7 @@ class AddHearingTest(View):
             audiogram_chart_file = ContentFile(buf.read())
             buf.close()
 
-            # Create and save HearingTest 
+           
             hearing_test = HearingTest(
                 patient=patient,
                 audiologist=audiologist,
@@ -637,8 +652,9 @@ class AddHearingTest(View):
         except Exception as e:
             messages.error(request, f"An error occurred: {str(e)}")
             return redirect('add_hearingTest')
+
            
-   
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')   
 class EditHearingTest(View):
     def get(self, request, id):
         try:
@@ -759,7 +775,7 @@ class EditHearingTest(View):
             messages.error(request, f'Error: {str(e)}')
             return self.get(request, id)
 
-       
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')       
 class DeleteHearingTest(View):
     def get(self,request,id):
         hearingdata = HearingTest.objects.get(id=id)
@@ -767,6 +783,7 @@ class DeleteHearingTest(View):
         messages.success(request,'Delete Hearing test data successfully')
         return redirect('hearingtest_list')
 
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class DetailsHearingTest(View):
     def get(self, request, id):
         hearing_test = HearingTest.objects.get(id=id)
@@ -879,13 +896,13 @@ class DetailsHearingTest(View):
 
         return self.get(request, id)
 
-
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class SupplierList(View):
     def get(self,request):
         supplierdata = Supplier.objects.all()
         return render(request,'Suppliers/ListSupplier.html',{'supplierdata':supplierdata,'active5':'active'})
     
-    
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')    
 class AddSupplierList(View):
     def get(self,request):
         supplierdata = CustomUser.objects.filter(is_supplier=True, user_type="Supplier")
@@ -919,7 +936,7 @@ class AddSupplierList(View):
             messages.error(request, f"Failed to add supplier: {str(e)}")
             return redirect('add_supplier')    
     
-
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class EditSupplierList(View):
     def get(self, request, supplier_id):
         supplier = Supplier.objects.get(id=supplier_id)
@@ -956,6 +973,7 @@ class EditSupplierList(View):
             messages.error(request, f"An error occurred while updating the supplier: {str(e)}")
             return redirect('edit_supplier', supplier_id=supplier_id) 
 
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class DeleteSupplierList(View):
     def get(self,request,id):
         supplierdata = Supplier.objects.get(id=id)
@@ -963,6 +981,7 @@ class DeleteSupplierList(View):
         messages.success(request,'Delete supplier  data successfully')
         return redirect('supplier_list')
    
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')   
 class SupplierActiveInactive(View):
     def post(self,request,id):
         try:
@@ -975,7 +994,7 @@ class SupplierActiveInactive(View):
         except (Supplier.DoesNotExist, CustomUser.DoesNotExist):
             return redirect('supplier_list')    
     
-               
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')               
 class HearingAidList(View):
     def get(self,request):
         hearingAiddata = HearingAidModel.objects.all()
@@ -994,6 +1013,7 @@ class HearingAidList(View):
             ).filter(price_str__startswith=price_filter)
         return render(request,'HearingAid/List-HearingAid.html',{'hearingAiddata':hearingAiddata,'active6':'active'})
 
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class AddHearingAidView(View):
     def get(self, request):
         supplierdata = Supplier.objects.all()
@@ -1034,7 +1054,8 @@ class AddHearingAidView(View):
         except Exception as e:
             messages.error(request, f'An unexpected error occurred: {e}')
             return redirect('add_hearing_aid')
-        
+
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')        
 class EditHearingAidView(View):
     def get(self, request,id):
         aidmodeldata = HearingAidModel.objects.get(id=id)
@@ -1069,6 +1090,7 @@ class EditHearingAidView(View):
         messages.success(request, 'Hearing aid model updated successfully!')
         return redirect('hearing_aid_list') 
     
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')    
 class DeleteHearingAidView(View):
     def get(self,request,id):
         aidmodeldata = HearingAidModel.objects.get(id=id)
@@ -1076,7 +1098,7 @@ class DeleteHearingAidView(View):
         messages.success(request,'Delete Hearing aid model successfully')
         return redirect('hearing_aid_list') 
 
-
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class DetailsHearingAidView(View):
     def get(self, request,id):
         aidmodeldata = HearingAidModel.objects.get(id=id)
@@ -1111,13 +1133,13 @@ class DetailsHearingAidView(View):
         messages.success(request, 'Hearing aid model updated successfully!')
         return redirect('hearing_aid_list')        
 
-
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class FittingConfigurationList(View):
     def get(self,request):
         fittingdata = FittingConfiguration.objects.all()
         return render(request,'FitAndConfigrations/fittinglist.html',{'fittingdata':fittingdata,'active7':'active'})
 
-
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class FittingConfigurationCreateView(View):
     def get(self, request):
         patients = Patient.objects.all()
@@ -1162,6 +1184,8 @@ class FittingConfigurationCreateView(View):
             messages.error(request, f"Error saving configuration: {e}")
             return redirect('fitting_confi_add')
 
+
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class FittingConfigurationupdateView(View):
     def get(self, request, id):
         fittingConfi = FittingConfiguration.objects.get(id=id)
@@ -1196,7 +1220,9 @@ class FittingConfigurationupdateView(View):
         fittingConfi.save()
         messages.success(request, "Fitting configuration updated successfully.")
         return redirect('fitting_configuration_list')
-    
+
+
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')    
 class FittingConfigurationDetails(View):
     def get(self, request, id):
         fittingConfi = FittingConfiguration.objects.get(id=id)
@@ -1232,7 +1258,8 @@ class FittingConfigurationDetails(View):
         fittingConfi.save()
         messages.success(request, "Fitting configuration updated successfully.")
         return redirect('fitting_configuration_list')
-            
+
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')            
 class FittingConfigurationDeleteView(View):
     def get(self, request,id):
         data = FittingConfiguration.objects.get(id=id)
@@ -1240,12 +1267,14 @@ class FittingConfigurationDeleteView(View):
         messages.success(request, "Fitting configuration delete successfully.")
         return redirect('fitting_configuration_list')
 
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class RealTimeSimulationList(View):
     def get(self,request):
         simulationdata = RealTimeSimulation.objects.all()
         return render(request,'RealTimeSimulation/list-realtime.html',
                       {'simulationdata':simulationdata,'active8':'active'})
-    
+
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')    
 class AddRealTimeSimulation(View):
     def get(self,request):
         fitting_profile = FittingConfiguration.objects.all()
@@ -1266,7 +1295,8 @@ class AddRealTimeSimulation(View):
         messages.success(request, "Realtime simulation added successfully.")
 
         return redirect('realtime_simulation_list') 
-    
+
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')    
 class UpdateRealTimeSimulation(View):
     def get(self, request, id):
         simulation = RealTimeSimulation.objects.get(id=id)
@@ -1292,6 +1322,8 @@ class UpdateRealTimeSimulation(View):
         messages.success(request, "RealTime simulation updated successfully.")
         return redirect('realtime_simulation_list')   
 
+
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class DeleteRealTimeSimulation(View):
     def get(self,request,id):
         Simulation = RealTimeSimulation.objects.get(id=id)
@@ -1299,12 +1331,14 @@ class DeleteRealTimeSimulation(View):
         messages.success(request,'Delete realtime simulation data successfully')
         return redirect('realtime_simulation_list')      
 
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class FollowUpReminderList(View):
     def get(self,request):
         Reminderdata = FollowUpReminder.objects.all()
         return render(request,'FollowUpReminder/followup_list.html',
                       {'Reminderdata':Reminderdata,'active9':'active'}) 
 
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class AddFollowUpReminder(View):
     def get(self, request):
         patients = Patient.objects.all()
@@ -1339,7 +1373,8 @@ class AddFollowUpReminder(View):
         )
         messages.success(request, "Follow-up reminder added successfully.")
         return redirect('followup_reminder_list')  
-    
+
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')    
 class UpdateFollowUpReminder(View):
     def get(self, request, id):
         reminder = FollowUpReminder.objects.get(id=id)
@@ -1377,6 +1412,7 @@ class UpdateFollowUpReminder(View):
         messages.success(request, "Follow-up reminder updated successfully.")
         return redirect('followup_reminder_list')     
 
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class DeleteFollowUpReminder(View):
     def get(self, request, id):
         reminder = FollowUpReminder.objects.get(id=id)
@@ -1384,12 +1420,16 @@ class DeleteFollowUpReminder(View):
         messages.success(request, "Follow-up reminder deleted successfully.")
         return redirect('followup_reminder_list')   
     
+
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class HearingAidPerformanceList(View):
     def get(self,request):
         Performancedata = HearingAidPerformanceLog.objects.all()
         return render(request,'Hearing-Performance/list-performance.html',
                       {'Performancedata':Performancedata,'active10':'active'})     
     
+
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class AddHearingAidPerformance(View):
     def get(self, request):
         patients = Patient.objects.all()
@@ -1413,7 +1453,6 @@ class AddHearingAidPerformance(View):
         adjustments = request.POST.get('adjustments')
         user_feedback = request.POST.get('user_feedback')
 
-        # Validate required fields
         if not patient_id or not audiologist_id:
             messages.error(request, "Patient and Audiologist are required.")
             return redirect('add_followup_reminder')
@@ -1441,6 +1480,7 @@ class AddHearingAidPerformance(View):
         messages.success(request, "Hearing aid performance added successfully.")
         return redirect('hearing_performance_listdata')
     
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')    
 class EditHearingAidPerformance(View):
     def get(self, request, id):
         try:
@@ -1472,7 +1512,7 @@ class EditHearingAidPerformance(View):
         adjustments = request.POST.get('adjustments')
         user_feedback = request.POST.get('user_feedback')
 
-        # Validate required fields
+       
         if not patient_id or not audiologist_id or not hearing_aid_id:
             messages.error(request, "Patient, Audiologist, and Hearing Aid are required.")
             return redirect('add_followup_reminder')
@@ -1485,7 +1525,7 @@ class EditHearingAidPerformance(View):
             messages.error(request, "Invalid Patient, Audiologist, or Hearing Aid.")
             return redirect('add_followup_reminder')
 
-        # Update the performance log
+        
         try:
             hearingperformance = HearingAidPerformanceLog.objects.get(id=id)
             hearingperformance.patient = patient
@@ -1504,14 +1544,16 @@ class EditHearingAidPerformance(View):
 
         messages.success(request, "Hearing aid performance updated successfully.")
         return redirect('hearing_performance_listdata')
-    
+
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')    
 class DeletesHearingAidPerformance(View):
     def get(self, request, id):
         hearingperformance = HearingAidPerformanceLog.objects.get(id=id) 
         hearingperformance.delete()  
         messages.success(request, "Hearing aid performance deleted successfully.")
         return redirect('hearing_performance_listdata') 
-    
+
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')    
 class DetailsHearingAidPerformance(View):
     def get(self, request, id):
         hearingperformance = HearingAidPerformanceLog.objects.get(id=id)

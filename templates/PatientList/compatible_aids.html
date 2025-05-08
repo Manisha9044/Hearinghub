@@ -1,0 +1,45 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="wrapper">
+    <div class="page-wrapper">
+        <div class="page-content">
+
+            <div class="main-page-hd mb-4">
+                <div class="d-flex align-items-center">
+                    <a href="{% url 'patient_list' %}" class="btn btn-link pe-0">
+                        <i class="fa fa-caret-left"></i>
+                    </a>
+                    <h4 class="title-1">Compatible Hearing Aids for {{ patient.first_name }} {{ patient.last_name }}</h4>
+                </div>
+            </div>
+
+            <hr/>
+
+            <div class="card">
+                <div class="card-body">
+                    <div id="editor">
+                        {% if compatible_aids %}
+                            <ul class="list-unstyled">
+                                {% for aid in compatible_aids %}
+                                    <li class="mb-3">
+                                        <p><strong>Model Name:</strong> {{ aid.name }}</p>
+                                        <p><strong>Brand:</strong> {{ aid.brand }}</p>
+                                          <p><strong>Gain Range:</strong> {{ aid.min_gain }} dB - {{ aid.max_gain }} dB</p>
+                                          <p><strong>Style:</strong> {{ aid.style }}</p>
+                                          <p><strong>Description:</strong> {{ aid.description|default:"No description available." }}</p>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p>No compatible hearing aids found for this audiogram.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock content %}

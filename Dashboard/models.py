@@ -220,8 +220,6 @@ class FollowUpReminder(models.Model):
     created_at = models.DateField(auto_now_add=True)
 
 
-
-
 class HearingAidPerformanceLog(models.Model):
     PERFORMANCE_RATING_CHOICES = [
         (1, 'Very Poor'),
@@ -243,14 +241,6 @@ class HearingAidPerformanceLog(models.Model):
     )
     adjustments = models.TextField(blank=True, null=True)
     user_feedback = models.TextField(blank=True)
-
-
-
-# class Audiogram(models.Model):
-#     patient = models.ForeignKey(Patient, on_delete=models.CASCADE, related_name='audiograms')
-#     frequency = models.IntegerField(help_text='In Hz, e.g. 1000')
-#     hearing_loss_db = models.IntegerField(help_text='Loss in dB, e.g. 60')
-#     ear = models.CharField(max_length=5, choices=[('left', 'Left'), ('right', 'Right')])
 
 
     
