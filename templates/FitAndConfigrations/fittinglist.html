@@ -162,7 +162,7 @@
                                     <td> <a href="{% url 'fitting_data_confi_details' data.id %}">
                                            <i class="fas fa-eye"></i>
                                         </a></td>
-                                     <td>{{ data.configuration_date }}</td>
+                                     <td>{{ data.configuration_date|date:"Y-m-d, H:i" }}</td>
                                     
                                     
                                     <td>

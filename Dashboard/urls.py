@@ -7,6 +7,8 @@ from django.contrib.auth import views as auth_views
 urlpatterns = [
     path('', IndexView.as_view(), name='index'),
     path('admin-login/', AdminLogin.as_view(), name='admin_login'),
+    path('audiologist-login/', Audiologist_login.as_view(), name='audiologist_login'),
+    
     path('password_reset/', auth_views.PasswordResetView.as_view(), name='password_reset'),
     path('password_reset/done/', auth_views.PasswordResetDoneView.as_view(), name='password_reset_done'),
     path('reset/<uidb64>/<token>/', auth_views.PasswordResetConfirmView.as_view(), name='password_reset_confirm'),
@@ -15,6 +17,13 @@ urlpatterns = [
     path('admin-change-password/', Admin_changepassword.as_view(), name='admin_change_password'),
     
      
+    path('audiologist-list/',AudiologistList.as_view(),name='audiologist_list'),
+    path('add-audiologist/',AddAudiologistList.as_view(),name='add_audiologist'),  
+    path('edit-audiologist/<int:id>',EditAudiologistList.as_view(),name='edit_audiologist'),
+    path('delete-audiologist/<int:id>',DeleteAudiologistList.as_view(),name='delete_audiologist'),  
+    path('details-audiologist/<int:id>',DelailsAudiologistList.as_view(),name='details_audiologistdata'), 
+
+
     path('patient-list/',PatientList.as_view(),name='patient_list'),
     path('add-patient/',AddPatient.as_view(),name='add_patient'),  
     path('edit-patient/<int:id>',EditPatient.as_view(),name='edit_patient'),

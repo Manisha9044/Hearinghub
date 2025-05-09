@@ -1,0 +1,259 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    .dropdown {
+        position: relative;
+        display: inline-block;
+         width: 300px;
+    }
+
+    .dropbtn {
+        background-color: #f8f9fa; /* light background */
+        color: #333;
+        padding: 10px 20px;
+        font-size: 16px;
+        border: 1px solid #ced4da;
+        border-radius: 5px;
+        cursor: pointer;
+        width: 100%;
+        text-align: left;
+    }
+
+    .dropbtn:focus {
+        outline: none;
+        background-color: #e2e6ea;
+    }
+
+    .dropdown-content {
+        display: none;
+        position: absolute;
+        background-color: #fff;
+        min-width: 100%;
+        box-shadow: 0px 4px 8px rgba(0,0,0,0.1);
+        z-index: 1;
+        padding: 10px;
+        border-radius: 5px;
+        border: 1px solid #ddd;
+        max-height: 200px;
+        overflow-y: auto;
+    }
+
+    .dropdown-content div {
+        padding: 15px;
+    }
+
+    .dropdown-content input[type="checkbox"] {
+        margin-right: 8px;
+    }
+
+    .dropdown:hover .dropdown-content {
+        display: block;
+    }
+</style>
+
+<div class="wrapper">
+    <div class="page-wrapper">
+        <div class="page-content">
+
+            <!-- Page Header -->
+            <div class="main-page-hd mb-4">
+                <div class="d-flex align-items-center">
+                    <a href="{% url 'audiologist_list' %}" class="btn btn-link pe-0">
+                        <i class="fa fa-caret-left"></i>
+                    </a>
+                    <h4 class="mb-0 ms-2">Update Audiologist Information</h4>
+                </div>
+            </div>
+
+            <!-- Edit Audiologist Form -->
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="row g-4">
+
+                            <!-- Profile Image Upload with Preview -->
+                            <div class="col-md-12 text-center">
+                                <div class="profile-image-circle mb-2" onclick="document.getElementById('imageInput').click()" style="cursor:pointer;">
+                                    <img src="{% if user.profile_pic %}{{ user.profile_pic.url }}{% else %}{% static 'assets/images/defult.png' %}{% endif %}" 
+                                    alt="Image Preview" id="imagePreview" class="rounded-circle p-1 bg-primary" width="150px" height="150px">
+                                </div>
+                                <input type="file" id="imageInput" name="profile_pic" class="form-control d-none" accept="image/*" onchange="previewImage(event, 'imagePreview')">
+                            </div>
+
+                            
+                            <!-- First Name -->
+                            <div class="col-md-6">
+                                <label for="first_name" class="form-label">First Name</label>
+                                <input type="text" name="first_name" id="first_name" class="form-control" value="{{ user.first_name }}" required>
+                            </div>
+
+                            <!-- Last Name -->
+                            <div class="col-md-6">
+                                <label for="last_name" class="form-label">Last Name</label>
+                                <input type="text" name="last_name" id="last_name" class="form-control" value="{{ user.last_name }}" required>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="col-md-6">
+                                <label for="user_email" class="form-label">Email</label>
+                                <input type="email" name="email" id="user_email" class="form-control" value="{{ user.email }}" required>
+                            </div>
+
+                            <!-- Phone Number -->
+                            <div class="col-md-6">
+                                <label for="user_phone" class="form-label">Phone Number</label>
+                                <input type="text" name="phone_number" id="user_phone" class="form-control" value="{{ user.phone_number }}" required>
+                            </div>
+
+                            <!-- Qualifications -->
+                            <div class="col-md-6">
+                                <label for="qualifications" class="form-label">Qualifications</label>
+                                <input type="text" name="qualifications" id="qualifications" class="form-control" value="{{ audiologistdata.qualifications }}" required>
+                            </div>
+
+                            <!-- Specialization -->
+                            <div class="col-md-6">
+                                <label for="specialization" class="form-label">Specialization</label>
+                                <input type="text" name="specialization" id="specialization" class="form-control" value="{{ audiologistdata.specialization }}" required>
+                            </div>
+
+                            <!-- Experience Years -->
+                            <div class="col-md-6">
+                                <label for="experience_years" class="form-label">Experience Years</label>
+                                <input type="text" name="experience_years" id="experience_years" class="form-control" value="{{ audiologistdata.experience_years }}" required>
+                            </div>
+
+                            <!-- Clinic Address -->
+                            <div class="col-md-6">
+                                <label for="clinic_address" class="form-label">Clinic Address</label>
+                                <input type="text" name="clinic_address" id="clinic_address" class="form-control" value="{{ audiologistdata.clinic_address }}" required>
+                            </div>
+
+                            <!-- License Number -->
+                            <div class="col-md-6">
+                                <label for="license_number" class="form-label">License Number</label>
+                                <input type="text" name="license_number" id="license_number" class="form-control" value="{{ audiologistdata.license_number }}" required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="dropdown">
+                                    <button class="dropbtn" type="button">Select Permissions</button>
+                                    <div class="dropdown-content">
+
+                                        <div>
+                                            <input type="checkbox" id="Dashboard" name="permissions_checkbox" 
+                                            value="Dashboard" {% if audiologist_menu.Dashboard == "1" %}checked{% endif %}>
+                                            <label for="Dashboard">Dashboard</label>
+                                        </div>
+                                       
+                                        
+
+                                        <div>
+                                            <input type="checkbox" id="manage_audiologist" name="permissions_checkbox" 
+                                            value="manage_audiologist"{% if audiologist_menu.manage_audiologist == "1" %}checked{% endif %}>
+                                            <label for="manage_audiologist">Manage Audiologist</label>
+                                        </div>
+
+                                        <div>
+                                            <input type="checkbox" id="Manage_Patients" name="permissions_checkbox" 
+                                            value="Manage_Patients"{% if audiologist_menu.Manage_Patients == "1" %}checked{% endif %}>
+                                            <label for="Manage_Patients">Manage Patients</label>
+                                        </div>
+
+                                        <div>
+                                            <input type="checkbox" id="Manage_Appointments" name="permissions_checkbox" 
+                                            value="Manage_Appointments"{% if audiologist_menu.Manage_Appointments == "1" %}checked{% endif %}>
+                                            <label for="Manage_Appointments">Manage Appointments</label>
+                                        </div>
+
+                                        <div>
+                                            <input type="checkbox" id="Hearing_Tests" name="permissions_checkbox"
+                                             value="Hearing_Tests"{% if audiologist_menu.Hearing_Tests == "1" %}checked{% endif %}>
+                                            <label for="Hearing_Tests">Hearing Tests</label>
+                                        </div>
+
+                                        <div>
+                                            <input type="checkbox" id="Suppliers" name="permissions_checkbox" 
+                                            value="Suppliers"{% if audiologist_menu.Suppliers == "1" %}checked{% endif %}>
+                                            <label for="Suppliers">Suppliers</label>
+                                        </div>
+
+                                        <div>
+                                            <input type="checkbox" id="Hearing_Aids_Catalog" name="permissions_checkbox" 
+                                            value="Hearing_Aids_Catalog"{% if audiologist_menu.Hearing_Aids_Catalog == "1" %}checked{% endif %}>
+                                            <label for="Hearing_Aids_Catalog">Hearing Aids Catalog</label>
+                                        </div>
+
+                                        <div>
+                                            <input type="checkbox" id="Fit_Configure" name="permissions_checkbox" 
+                                            value="Fit_Configure"{% if audiologist_menu.Fit_Configure == "1" %}checked{% endif %}>
+                                            <label for="Fit_Configure">Fit & Configure</label>
+                                        </div>
+
+                                        <div>
+                                            <input type="checkbox" id="Real_Time_Simulation" name="permissions_checkbox" 
+                                            value="Real_Time_Simulation"{% if audiologist_menu.Real_Time_Simulation == "1" %}checked{% endif %}>
+                                            <label for="Real_Time_Simulation">Real-Time Simulation</label>
+                                        </div>
+
+                                        <div>
+                                            <input type="checkbox" id="Follow_Up_Reminders" name="permissions_checkbox" 
+                                            value="Follow_Up_Reminders"{% if audiologist_menu.Follow_Up_Reminders == "1" %}checked{% endif %}>
+                                            <label for="Follow_Up_Reminders">Follow-Up Reminders</label>
+                                        </div>
+
+                                        <div>
+                                            <input type="checkbox" id="Manage_Performance" name="permissions_checkbox" 
+                                            value="Manage_Performance"{% if audiologist_menu.Manage_Performance == "1" %}checked{% endif %}>
+                                            <label for="Manage_Performance">Manage Performance</label>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div> 
+
+                            <!-- Available Days -->
+                            <div class="col-md-6">
+                                <label for="available_days" class="form-label">Available Days</label>
+                                <input type="text" name="available_days" id="available_days" class="form-control" value="{{ audiologistdata.available_days }}" required>
+                            </div>
+
+                            
+
+                            <!-- Available Time -->
+                            <div class="col-md-6">
+                                <label for="available_time" class="form-label">Available Time</label>
+                                <input type="text" name="available_time" id="available_time" class="form-control" value="{{ audiologistdata.available_time }}" required>
+                            </div>
+
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="text-end mt-4">
+                            <button type="submit" class="btn btn-primary px-5">
+                                <i class="fa fa-save me-1"></i> Update Audiologist
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Image Preview Script -->
+<script>
+    function previewImage(event, previewId) {
+        const reader = new FileReader();
+        reader.onload = function () {
+            const output = document.getElementById(previewId);
+            output.src = reader.result;
+        };
+        reader.readAsDataURL(event.target.files[0]);
+    }
+</script>
+{% endblock content %}

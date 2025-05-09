@@ -21,6 +21,7 @@ import io
 import base64
 from django.db.models import CharField
 from django.db.models.functions import Cast 
+from django.contrib.auth.hashers import make_password
 
 # Create your views here.
 @method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
@@ -30,13 +31,38 @@ class IndexView(View):
         totalappointments = Appointment.objects.all().count()
         totalsuppliers = Supplier.objects.all().count()
         recent_patients = Patient.objects.order_by('-created_at')[:10]
-        print(recent_patients)
-        return render(request, 
-                      'dashboard/index.html',{'total_patients':totapatients,
+        user = request.user.id
+        user_instance = CustomUser.objects.get(id=user)
+        if user_instance.is_superuser:
+            is_superuser = 'is_superuser'
+            selected_permissions = None  
+        else:
+            is_superuser = 'not_superuser'  
+        return render(request, 'dashboard/index.html', {
+            'is_superuser': is_superuser,
+            'total_patients':totapatients,
                         'total_appointments':totalappointments,
                         'total_suppliers':totalsuppliers,
                         'recent_patients':recent_patients,
-                        'active1': 'active'}) 
+                        'active1': 'active'
+           
+        })
+        
+class Index(View):
+    def get(self, request):
+        
+        user = request.user.id
+        user_instance = CustomUser.objects.get(id=user)
+        if user_instance.is_superuser:
+            is_superuser = 'is_superuser'
+            selected_permissions = None  
+        else:
+            is_superuser = 'not_superuser'  
+        return render(request, 'backend/index.html', {
+            'is_superuser': is_superuser,
+           
+        })
+       
     
 class AdminLogin(View):
     def get(self,request):
@@ -59,6 +85,28 @@ class AdminLogin(View):
         messages.error(request, 'Wrong email  and Password')
         return render(request, 'dashboard/admin-login.html')
     
+
+class Audiologist_login(View):
+    def get(self,request):
+        if request.user.is_authenticated:
+            return redirect('index')
+        return render(request,'dashboard/audiologist_login.html')
+    def post(self, request):
+        email = request.POST.get('email')
+        print(email,'hjsdffg')
+        password = request.POST.get('password')
+        print(password,'hjsdffg')
+        user = authenticate(request=request,email=email,password=password) 
+        print(user,'hjsdffg')
+        if user:
+            user_data= CustomUser.objects.filter(email=email).first()
+            if user_data.is_audiologist == True:
+                login(request,user)
+                messages.success(request,'Audiologist Login Successfully')
+                return redirect('index')
+        messages.error(request, 'Wrong email  and Password')
+        return render(request, 'dashboard/audiologist_login.html')
+
 @method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')   
 class AdminUpdateProfile(View):
     def get(self,request):
@@ -113,6 +161,246 @@ class AdminLogoutView(View):
             messages.success(request, 'Logout successfully.')
             return redirect('admin_login')    
     
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
+# class AudiologistList(View):
+#     def get(self,request):
+#         audiologistdata = Audiologist.objects.all()
+#         return render(request,'Audiologist/List-audioloist.html',{'audiologistdata':audiologistdata,'active11':'active'})
+
+
+
+class AudiologistList(View):
+    def get(self,request):
+        if request.user.is_authenticated :
+            is_superuser = request.user.is_superuser 
+            audiologistdata = Audiologist.objects.all()
+            if is_superuser == True:
+                context={
+                    'is_superuser':is_superuser
+                }
+                audiologist_list=CustomUser.objects.filter(is_audiologist=True).order_by('id').exclude(is_superuser=True)
+                return render(request,'Audiologist/List-audioloist.html',{'audiologist_list':audiologist_list, 'audiologistdata':audiologistdata,'active11':'active',**context})
+        return redirect('admin_login')
+
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch') 
+class AddAudiologistList(View):
+    def get(self,request):
+        if request.user.is_authenticated:
+            audiologistdata = CustomUser.objects.filter(is_audiologist=True, user_type="Audiologist")
+            is_superuser = request.user.is_superuser
+            if is_superuser:
+                context = {
+                    'is_superuser': is_superuser
+                }
+            return render(request, 'Audiologist/Add-audioloist.html', {'audiologistdata': audiologistdata,'active11':'active',**context})    
+          
+        return redirect('admin_login')
+    
+    def post(self, request):
+        
+        first_name = request.POST.get('first_name')
+        last_name = request.POST.get('last_name')
+        email = request.POST.get('email')
+        phone_number = request.POST.get('phone_number')
+        profile_pic = request.FILES.get('profile_pic')
+        qualifications = request.POST.get('qualifications')
+        specialization = request.POST.get('specialization')
+        experience_years = request.POST.get('experience_years')
+        clinic_address = request.POST.get('clinic_address')
+        available_days = request.POST.get('available_days')
+        available_time = request.POST.get('available_time')
+        license_number = request.POST.get('license_number')
+        password = request.POST.get('password')
+        if CustomUser.objects.filter(email=email).exists():
+            admin_message = f"A user email address '{email}' already exists. Please use another email id to create an account."
+            messages.error(request, admin_message)
+            return redirect('audiologist_list')
+        elif CustomUser.objects.filter(phone_number=phone_number).exists():
+            messages.error(request, f'Phone number already exists {phone_number}')
+            return redirect('audiologist_list')
+        user = CustomUser.objects.create(
+                first_name=first_name,
+                last_name =last_name,
+                email = email,
+                phone_number = phone_number,
+                profile_pic = profile_pic,
+                
+                
+                user_type="Audiologist",
+                is_audiologist=True
+            )
+        user.set_password(password)  # 🔒 this hashes the password
+        user.save()
+
+        Audiologist.objects.create(
+                user=user,
+                qualifications = qualifications,
+                specialization = specialization,
+                experience_years = experience_years,
+                clinic_address = clinic_address,
+                available_days = available_days,
+                available_time = available_time,
+                license_number=license_number,
+            )
+
+       
+        # Save Audiologist menu preferences
+        selected_permissions = request.POST.getlist('permissions_checkbox')# getlist returns the empty list [] . 
+        audiologist_menu = Audiologistmenu()
+        audiologist_menu.user = user
+        audiologist_menu.Dashboard = 'Dashboard' in selected_permissions and '1' or '0'
+        audiologist_menu.manage_audiologist  = 'manage_audiologist' in selected_permissions and '1' or '0'
+        audiologist_menu.Manage_Patients = 'Manage_Patients' in selected_permissions and '1' or '0'
+        audiologist_menu.Manage_Appointments = 'Manage_Appointments' in selected_permissions and '1' or '0'
+        audiologist_menu.Hearing_Tests = 'Hearing_Tests' in selected_permissions and '1' or '0'
+        audiologist_menu.Suppliers = 'Suppliers' in selected_permissions and '1' or '0'
+        audiologist_menu.Hearing_Aids_Catalog ='Hearing_Aids_Catalog' in selected_permissions and '1' or '0'
+        audiologist_menu.Fit_Configure = 'Fit_Configure' in selected_permissions and '1' or '0'
+        audiologist_menu.Real_Time_Simulation = 'Real_Time_Simulation' in selected_permissions and '1' or '0'
+        audiologist_menu.Follow_Up_Reminders  = 'Follow_Up_Reminders' in selected_permissions and '1' or '0'
+        audiologist_menu.Manage_Performance ='Manage_Performance' in selected_permissions and '1' or '0'
+        audiologist_menu.save()
+        return redirect('audiologist_list')
+     
+   
+
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
+class EditAudiologistList(View):
+    def get(self,request,id):
+        if request.user.is_authenticated : 
+            is_superuser= request.user.is_superuser
+            audiologistdata = Audiologist.objects.get(id=id)
+            user = audiologistdata.user 
+            
+            audiologist_menu = Audiologistmenu.objects.get(user=user.id) 
+         
+            
+            if is_superuser == True:
+                context= {
+                    'is_superuser':is_superuser,
+                    'user':user, 
+                } 
+                return render(request,'Audiologist/Edit-audioloist.html',
+                              {'audiologistdata':audiologistdata,'audiologist_menu':audiologist_menu,'user': user, 'active2':'active',**context})
+            return redirect('admin_login')
+
+        
+    def post(self,request,id):
+        audiologistdata = Audiologist.objects.get(id=id)  
+        user = audiologistdata.user 
+        audiologist_menu = Audiologistmenu.objects.get(user=user.id) 
+        first_name = request.POST.get('first_name')
+        last_name = request.POST.get('last_name')
+        email = request.POST.get('email')
+        phone_number = request.POST.get('phone_number')
+        profile_pic = request.FILES.get('profile_pic')
+        print("Profile pic path:", user.profile_pic.url if user.profile_pic else "No pic")
+        qualifications = request.POST.get('qualifications')
+        specialization = request.POST.get('specialization')
+        experience_years = request.POST.get('experience_years')
+        clinic_address = request.POST.get('clinic_address')
+        available_days = request.POST.get('available_days')
+        available_time = request.POST.get('available_time')
+        license_number = request.POST.get('license_number')
+        password = request.POST.get('password')
+        selected_permissions = request.POST.getlist('permissions_checkbox')
+        
+          # Hash and save the password
+        try:
+            user.first_name = first_name
+            user.last_name = last_name
+            user.email = email
+            user.phone_number = phone_number
+            if profile_pic:
+                user.profile_pic = profile_pic
+            if password:
+                user.password = make_password(password)    
+            user.save()
+            audiologistdata.qualifications=qualifications
+            audiologistdata.specialization=specialization
+            audiologistdata.experience_years=experience_years
+            audiologistdata.user = user
+            audiologistdata.clinic_address=clinic_address
+            audiologistdata.available_days=available_days
+            audiologistdata.available_time=available_time
+            audiologistdata.license_number=license_number
+            audiologistdata.save()
+            # Update staff_menu
+           
+            audiologist_menu = Audiologistmenu.objects.get(user=user.id)
+            audiologist_menu.Dashboard = 'Dashboard' in selected_permissions and '1' or '0'
+            audiologist_menu.manage_audiologist  = 'manage_audiologist' in selected_permissions and '1' or '0'
+            audiologist_menu.Manage_Patients = 'Manage_Patients' in selected_permissions and '1' or '0'
+            audiologist_menu.Manage_Appointments = 'Manage_Appointments' in selected_permissions and '1' or '0'
+            
+            audiologist_menu.Hearing_Tests = 'Hearing_Tests' in selected_permissions and '1' or '0'
+            audiologist_menu.Suppliers = 'Hearing_Aids_Catalog' in selected_permissions and '1' or '0'
+            audiologist_menu.Hearing_Aids_Catalog = 'payments' in selected_permissions and '1' or '0'
+            audiologist_menu.Fit_Configure = 'Fit_Configure' in selected_permissions and '1' or '0'
+            audiologist_menu.Real_Time_Simulation = 'Real_Time_Simulation' in selected_permissions and '1' or '0'
+            audiologist_menu.Follow_Up_Reminders  = 'Follow_Up_Reminders' in selected_permissions and '1' or '0'
+        
+            audiologist_menu.Manage_Performance ='Manage_Performance' in selected_permissions and '1' or '0'
+            audiologist_menu.save()
+            messages.success(request, 'Audiologist profile updated successfully!')
+            return redirect('audiologist_list')  
+        except Exception as e:
+            messages.error(request, f"Error updating Audiologist: {str(e)}")
+            return redirect('edit_audiologist', id=id)     
+         
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')       
+class DeleteAudiologistList(View):
+    def get(self,request,id):
+        audiologistdata = Audiologist.objects.get(id=id)
+        audiologistdata.delete()    
+        messages.success(request, 'Audiologist Deleted successfully!')
+        return redirect('audiologist_list') 
+    
+@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
+class DelailsAudiologistList(View):
+    def get(self,request,id):
+        audiologistdata = Audiologist.objects.get(id=id)  
+        user = audiologistdata.user
+        return render(request,'Audiologist/Deails-audioloist.html',{'audiologistdata':audiologistdata,'user': user, 'active2':'active'})
+    
+        
+    def post(self,request,id):
+        audiologistdata = Audiologist.objects.get(id=id)  
+        user = audiologistdata.user 
+        first_name = request.POST.get('first_name')
+        last_name = request.POST.get('last_name')
+        email = request.POST.get('email')
+        phone_number = request.POST.get('phone_number')
+        profile_pic = request.FILES.get('profile_pic')
+        print("Profile pic path:", user.profile_pic.url if user.profile_pic else "No pic")
+        qualifications = request.POST.get('qualifications')
+        specialization = request.POST.get('specialization')
+        experience_years = request.POST.get('experience_years')
+        clinic_address = request.POST.get('clinic_address')
+        available_days = request.POST.get('available_days')
+        available_time = request.POST.get('available_time')
+        license_number = request.POST.get('license_number')
+        
+        user.first_name = first_name
+        user.last_name = last_name
+        user.email = email
+        user.phone_number = phone_number
+        if profile_pic:
+            user.profile_pic = profile_pic
+        user.save()
+        audiologistdata.qualifications=qualifications
+        audiologistdata.specialization=specialization
+        audiologistdata.experience_years=experience_years
+        audiologistdata.user = user
+        audiologistdata.clinic_address=clinic_address
+        audiologistdata.available_days=available_days
+        audiologistdata.available_time=available_time
+        audiologistdata.license_number=license_number
+        audiologistdata.save()
+        messages.success(request, 'Audiologist profile updated successfully!')
+        return redirect('audiologist_list')
+      
+                 
 @method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class PatientList(View):
     def get(self,request):
@@ -223,8 +511,6 @@ class EditPatient(View):
             return redirect('patient_list')
         except Exception as e:
             # Handle errors 
-
-
             messages.error(request, f"Error updating Patient: {str(e)}")
             return redirect('edit_patient', id=id) 
 
@@ -248,7 +534,7 @@ class PatientDetailCombinedView(View):
         context = {
             'Patientdata': patient,
             'active2': 'active',
-            'tests': tests,  # history
+            'tests': tests,  # history 
             'hearing_tests':hearing_tests
             
         }

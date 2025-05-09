@@ -52,6 +52,24 @@ class CustomUserManager(BaseUserManager):
         return self.create_user(email=email,password=password,phone_number=None,role="Admin",user_type="Admin",**extra_fields)
    
     
+
+    def create_audiologist(self, email, phone_number, first_name, last_name, password=None, user_type=None, **extra_fields):
+        user = self.create_user(
+            email=email,
+            first_name=first_name,
+            last_name=last_name,
+            phone_number=phone_number,
+            password=password,
+            user_type="Admin",
+            **extra_fields
+        )
+        user.is_audiologist = True 
+        user.is_active = True
+        user.save(using=self._db)
+        return user
+    
+
+
 class CustomUser(AbstractBaseUser):
     USER_TYPE_CHOICES = (
         ('admin', 'Admin'),
@@ -91,6 +109,34 @@ class CustomUser(AbstractBaseUser):
     def get_all_permissions(self, obj=None):
         return []
     
+
+class Audiologistmenu(models.Model):
+    user= models.ForeignKey(CustomUser,on_delete=models.CASCADE,null=True,blank=True)
+    Dashboard = models.CharField(max_length=10,default=0)
+    manage_audiologist =models.CharField(max_length=255, null=True, blank=True)
+    Manage_Patients = models.CharField(max_length=10,default=0)
+    Manage_Appointments = models.CharField(max_length=10,default=0)
+    Hearing_Tests = models.CharField(max_length=10,default=0)
+    Suppliers = models.CharField(max_length=10,default=0)
+    Hearing_Aids_Catalog = models.CharField(max_length=10,default=0)
+    Fit_Configure = models.CharField(max_length=10,default=0)
+    Real_Time_Simulation = models.CharField(max_length=10,default=0)
+    Follow_Up_Reminders = models.CharField(max_length=10,default=0)
+    Manage_Performance   = models.CharField(max_length=10,default=0)
+   
+
+class Audiologist(models.Model):
+    user = models.ForeignKey(CustomUser, on_delete=models.CASCADE,null=True)
+    qualifications = models.TextField()
+    specialization = models.CharField(max_length=100)
+    experience_years = models.PositiveIntegerField()
+    clinic_address = models.TextField()
+    license_number = models.CharField(max_length=50, unique=True, null=True, blank=True)
+    available_days = models.CharField(max_length=100, help_text="E.g. Monday, Wednesday, Friday")
+    available_time = models.CharField(max_length=50, help_text="E.g. 10:00 AM - 4:00 PM")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
 class Patient(models.Model):
     GENDER_CHOICES = (
         ('male', 'Male'),
