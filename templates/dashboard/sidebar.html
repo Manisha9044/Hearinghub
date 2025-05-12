@@ -18,81 +18,118 @@
      </div>
     <!--navigation-->
     <!--navigation-->
+        <li class="{{active1}}">
+          <a href="{% url 'index' %}"><i class="fi fi-sr-dashboard"></i> <span>Dashboard</span></a>
+        </li>
+         
     <ul class="metismenu" id="menu">
+    {% if 'Dashboard' in selected_permissions and is_audiologist or request.user.is_superuser %}
     <li>
         <a class="{{ active1 }}" href="{% url 'index' %}" aria-expanded="true">
             <div class="parent-icon"><i class='bx bx-home-alt'></i></div>
             <div class="menu-title">Dashboard</div>
         </a>
     </li>
+    {% endif  %}
 
+    {% if 'manage_audiologist' in selected_permissions and is_audiologist or request.user.is_superuser %}
     <li>
         <a class="{{ active11 }}" href="{% url 'audiologist_list' %}">
             <div class="parent-icon"><i class="fas fa-user-md"></i></div>
             <div class="menu-title">Manage Audiologist</div>
         </a>
     </li>
+    {% endif %}
 
+    {% if 'Manage_Patients' in selected_permissions and is_audiologist or request.user.is_superuser %}
     <li>
         <a class="{{ active2 }}" href="{% url 'patient_list' %}">
             <div class="parent-icon"><i class="bx bx-user"></i></div>
             <div class="menu-title">Manage Patients</div>
         </a>
     </li>
+    {% endif %}
+
+    {% comment %} {% if 'Manage_Appointments' in selected_permissions and is_audiologist or request.user.is_superuser %}
     <li>
         <a class="{{ active3 }}" href="{% url 'appointment_list' %}">
             <div class="parent-icon"><i class="bx bx-calendar"></i></div>
             <div class="menu-title">Manage Appointments</div>
         </a>
     </li>
+    {% endif %} {% endcomment %}
+
+    {% if 'Hearing_Tests' in selected_permissions and is_audiologist or request.user.is_superuser %}
     <li>
         <a class="{{ active4 }}" href="{% url 'hearingtest_list' %}">
             <div class="parent-icon"><i class="bx bx-headphone"></i></div>
             <div class="menu-title">Hearing Tests</div>
         </a>
     </li>
+    {% endif %}
+
+    {% if 'Suppliers' in selected_permissions and is_audiologist or request.user.is_superuser %}
     <li>
         <a class="{{ active5 }}" href="{% url 'supplier_list' %}">
             <div class="parent-icon"><i class="bx bx-store"></i></div>
             <div class="menu-title">Suppliers</div>
         </a>
     </li>
+    {% endif %}
+
+    {% if 'Hearing_Aids_Catalog' in selected_permissions and is_audiologist or request.user.is_superuser %}
     <li>
         <a class="{{ active6 }}" href="{% url 'hearing_aid_list' %}">
             <div class="parent-icon"><i class="bx bx-list-ul"></i></div>
             <div class="menu-title">Hearing Aids Catalog</div>
         </a>
     </li>
+    {% endif %}
+
+    {% if 'Fit_Configure' in selected_permissions and is_audiologist or request.user.is_superuser %}
     <li>
         <a class="{{ active7 }}" href="{% url 'fitting_configuration_list' %}">
             <div class="parent-icon"><i class="bx bx-cog"></i></div>
             <div class="menu-title">Fit & Configure</div>
         </a>
     </li>
+    {% endif %}
+
+    {% if 'Real_Time_Simulation' in selected_permissions and is_audiologist or request.user.is_superuser %}
     <li>
         <a class="{{ active8 }}" href="{% url 'realtime_simulation_list' %}">
             <div class="parent-icon"><i class="bx bx-tv"></i></div>
             <div class="menu-title">Real-Time Simulation</div>
         </a>
     </li>
+    {% endif %}
+
+    {% if 'Follow_Up_Reminders' in selected_permissions and is_audiologist or request.user.is_superuser %}
     <li>
         <a class="{{ active9 }}" href="{% url 'followup_reminder_list' %}">
             <div class="parent-icon"><i class="bx bx-calendar-check"></i></div>
             <div class="menu-title">Follow-Up Reminders</div>
         </a>
     </li>
+    {% endif %}
+
+    {% if 'Manage_Performance' in selected_permissions and is_audiologist or request.user.is_superuser %}
     <li>
         <a class="{{ active10 }}" href="{% url 'hearing_performance_listdata' %}">
             <div class="parent-icon"><i class="bx bx-bar-chart"></i></div>
             <div class="menu-title">Manage Performance</div>
         </a>
     </li>
+    {% endif %}
+
+    {% if 'Logout' in selected_permissions and is_audiologist or request.user.is_superuser %}
     <li>
         <a href="{% url 'admin_logout' %}">
             <div class="parent-icon"><i class="bx bx-log-out-circle"></i></div>
             <div class="menu-title">Logout</div>
         </a>
     </li>
+    {% endif %}
 </ul>
 
    

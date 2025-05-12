@@ -77,7 +77,7 @@
                             <!-- Profile Image Upload with Preview -->
                             <div class="col-md-12 text-center">
                                 <div class="profile-image-circle mb-2" onclick="document.getElementById('imageInput').click()" style="cursor:pointer;">
-                                    <img src="{% if user.profile_pic %}{{ user.profile_pic.url }}{% else %}{% static 'assets/images/defult.png' %}{% endif %}" 
+                                    <img src="{% if audiouser.profile_pic %}{{ audiouser.profile_pic.url }}{% else %}{% static 'assets/images/defult.png' %}{% endif %}" 
                                     alt="Image Preview" id="imagePreview" class="rounded-circle p-1 bg-primary" width="150px" height="150px">
                                 </div>
                                 <input type="file" id="imageInput" name="profile_pic" class="form-control d-none" accept="image/*" onchange="previewImage(event, 'imagePreview')">
@@ -87,25 +87,25 @@
                             <!-- First Name -->
                             <div class="col-md-6">
                                 <label for="first_name" class="form-label">First Name</label>
-                                <input type="text" name="first_name" id="first_name" class="form-control" value="{{ user.first_name }}" required>
+                                <input type="text" name="first_name" id="first_name" class="form-control" value="{{ audiouser.first_name }}" required>
                             </div>
 
                             <!-- Last Name -->
                             <div class="col-md-6">
                                 <label for="last_name" class="form-label">Last Name</label>
-                                <input type="text" name="last_name" id="last_name" class="form-control" value="{{ user.last_name }}" required>
+                                <input type="text" name="last_name" id="last_name" class="form-control" value="{{ audiouser.last_name }}" required>
                             </div>
 
                             <!-- Email -->
                             <div class="col-md-6">
                                 <label for="user_email" class="form-label">Email</label>
-                                <input type="email" name="email" id="user_email" class="form-control" value="{{ user.email }}" required>
+                                <input type="email" name="email" id="user_email" class="form-control" value="{{ audiouser.email }}" required>
                             </div>
 
                             <!-- Phone Number -->
                             <div class="col-md-6">
                                 <label for="user_phone" class="form-label">Phone Number</label>
-                                <input type="text" name="phone_number" id="user_phone" class="form-control" value="{{ user.phone_number }}" required>
+                                <input type="text" name="phone_number" id="user_phone" class="form-control" value="{{ audiouser.phone_number }}" required>
                             </div>
 
                             <!-- Qualifications -->
@@ -211,6 +211,12 @@
                                             <label for="Manage_Performance">Manage Performance</label>
                                         </div>
 
+                                         <div>
+                                            <input type="checkbox" id="Logout" name="permissions_checkbox" 
+                                            value="Logout"{% if audiologist_menu.Logout == "1" %}checked{% endif %}>
+                                            <label for="Logout">Logout</label>
+                                        </div>
+
                                     </div>
                                 </div>
                             </div> 
@@ -220,6 +226,8 @@
                                 <label for="available_days" class="form-label">Available Days</label>
                                 <input type="text" name="available_days" id="available_days" class="form-control" value="{{ audiologistdata.available_days }}" required>
                             </div>
+
+                            
 
                             
 

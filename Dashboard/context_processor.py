@@ -10,8 +10,6 @@ def permission(request):
         selected_permissions = []
         if audiologistmenu and audiologistmenu.Dashboard == '1':
             selected_permissions.append('Dashboard')
-        if audiologistmenu  and audiologistmenu.manage_audiologist == '1':
-            selected_permissions.append('manage_audiologist')
         if audiologistmenu and audiologistmenu.Manage_Patients =='1':
             selected_permissions.append('Manage_Patients')
         if audiologistmenu and audiologistmenu.manage_audiologist=='1':
@@ -32,6 +30,8 @@ def permission(request):
             selected_permissions.append('Follow_Up_Reminders')
         if audiologistmenu and audiologistmenu.Manage_Performance=='1':
             selected_permissions.append('Manage_Performance')    
+        if audiologistmenu  and audiologistmenu.Logout == '1':
+            selected_permissions.append('Logout')    
        
                
         context = {

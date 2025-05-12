@@ -8,6 +8,204 @@
     .flatpickr-day.sunday {
         color: red !important;
     }
+    .form-label {
+        font-weight: 500;
+        margin-bottom: 8px;
+    }
+    .form-control {
+        border-radius: 5px;
+    }
+    .card {
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.05);
+    }
+</style>
+
+<div class="wrapper">
+    <div class="page-wrapper">
+        <div class="page-content">
+            
+            <div class="main-page-hd mb-4">
+                <div class="d-flex align-items-center">
+                    <div>
+                        <a href="{% url 'appointment_list' %}" class="btn btn-link pe-0">
+                            <i class="fa fa-caret-left"></i>
+                        </a>
+                    </div>
+                    <div>
+                        <h4 class="mb-0">Add New Appointment</h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="row g-4">
+
+                            <!-- Patient Selection -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="patient" class="form-label">Patient*</label>
+                                    <select name="patient" id="patient" class="form-select" required>
+                                        <option value="" disabled selected>Select Patient</option>
+                                        {% for patient in patients %}
+                                            <option value="{{ patient.id }}">
+                                                {{ patient.first_name }} {{ patient.last_name }} 
+                                                {% if patient.date_of_birth %}(DOB: {{ patient.date_of_birth|date:"Y-m-d" }}){% endif %}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Audiologist Selection -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="audiologist" class="form-label">Audiologist*</label>
+                                    <select name="audiologist" id="audiologist" class="form-select" required>
+                                        <option value="" disabled selected>Select Audiologist</option>
+                                        {% for audi in audiologists %}
+                                            <option value="{{ audi.id }}">
+                                                Dr. {{ audi.user.get_full_name }} 
+                                                {% if audi.specialization %}({{ audi.specialization }}){% endif %}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Appointment Date -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="appointment_date" class="form-label">Appointment Date*</label>
+                                    <input type="date" id="appointment_date" name="appointment_date"
+                                           class="form-control" placeholder="Select date" required>
+                                </div>
+                            </div>
+
+                            <!-- Appointment Time -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="start_time" class="form-label">Start Time*</label>
+                                    <input type="time" id="start_time" name="start_time"
+                                           class="form-control" min="09:00" max="17:00" required>
+                                </div>
+                            </div>
+
+                            <!-- Duration -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="duration" class="form-label">Duration (minutes)*</label>
+                                    <select name="duration" id="duration" class="form-select" required>
+                                        <option value="30">30 minutes</option>
+                                        <option value="45">45 minutes</option>
+                                        <option value="60" selected>60 minutes</option>
+                                        <option value="90">90 minutes</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Appointment Type -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="type" class="form-label">Appointment Type*</label>
+                                    <select name="type" id="type" class="form-select" required>
+                                        {% for type in type_choices %}
+                                            <option value="{{ type.0 }}" {% if type.0 == 'consultation' %}selected{% endif %}>
+                                                {{ type.1 }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Reason -->
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label for="reason" class="form-label">Reason for Appointment*</label>
+                                    <textarea id="reason" name="reason" class="form-control" 
+                                              rows="2" placeholder="Briefly describe the reason for this appointment" required></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Symptoms -->
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label for="symptoms" class="form-label">Patient Symptoms</label>
+                                    <textarea id="symptoms" name="symptoms" class="form-control" 
+                                              rows="2" placeholder="Describe any symptoms reported by the patient"></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Notes -->
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label for="notes" class="form-label">Additional Notes</label>
+                                    <textarea id="notes" name="notes" class="form-control" 
+                                              rows="2" placeholder="Enter any additional notes"></textarea>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-4 text-end">
+                           
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bx bx-calendar-plus me-1"></i> Schedule Appointment
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Flatpickr JS -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Date Picker Configuration
+        flatpickr("#appointment_date", {
+            dateFormat: "Y-m-d",
+            minDate: "today",
+            disable: [
+                function(date) {
+                    return (date.getDay() === 0); // Disable Sundays
+                }
+            ],
+            onDayCreate: function(dObj, dStr, fp, dayElem) {
+                if (dayElem.dateObj.getDay() === 0) {
+                    dayElem.classList.add("sunday");
+                }
+            }
+        });
+
+        // Time Validation
+        const timeInput = document.getElementById('start_time');
+        timeInput.addEventListener('change', function() {
+            const selectedTime = this.value;
+            const [hours, minutes] = selectedTime.split(':').map(Number);
+            
+            if (hours < 9 || hours >= 17) {
+                alert('Please select a time between 9:00 AM and 5:00 PM');
+                this.value = '';
+            }
+        });
+    });
+</script>
+{% endblock content %}
+
+{% comment %} 
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<style>
+    .flatpickr-day.sunday {
+        color: red !important;
+    }
 </style>
 
 <div class="wrapper">
@@ -46,6 +244,20 @@
                                 </div>
                             </div>
 
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="audiologist" class="form-label">audiologist</label>
+                                    <select name="audiologist" id="audiologist" class="form-control" required>
+                                        <option value="" disabled selected>Select a Appointment</option>
+                                        {% for audi in audiologist %}
+                                            <option value="{{ audi.id }}">{{ audi.available_days }} </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            
+
                             <input type="hidden" name="appointment_no" value="{{ appointment_no }}">
 
                             <!-- Appointment Date -->
@@ -78,14 +290,7 @@
                                 </div>
                             </div>
 
-                            <!-- Notes -->
-                            {% comment %} <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="notes" class="form-label">Notes</label>
-                                    <textarea id="notes" name="notes" class="form-control"
-                                              placeholder="Enter any additional notes"></textarea>
-                                </div>
-                            </div> {% endcomment %}
+                        
 
                             <div class="col-md-6">
                                 <div class="form-group">
@@ -129,4 +334,4 @@
         ]
     });
 </script>
-{% endblock content %}
+{% endblock content %} {% endcomment %}

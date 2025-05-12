@@ -108,11 +108,11 @@
                             </div>
 
                             <!-- Chart -->
-                            <div class="col-md-12 mt-4">
+                            {% comment %} <div class="col-md-12 mt-4">
                                 <div class="chart-container" style="position: relative; height:400px; width:100%">
                                     <canvas id="audiogramChart"></canvas>
                                 </div>
-                            </div>
+                            </div> {% endcomment %}
                         </div>
                     </form>
                 </div>
@@ -122,7 +122,7 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% comment %} <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const ctx = document.getElementById('audiogramChart').getContext('2d');
@@ -173,5 +173,5 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 });
-</script>
+</script> {% endcomment %}
 {% endblock %}

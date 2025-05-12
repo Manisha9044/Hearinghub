@@ -113,7 +113,7 @@ class CustomUser(AbstractBaseUser):
 class Audiologistmenu(models.Model):
     user= models.ForeignKey(CustomUser,on_delete=models.CASCADE,null=True,blank=True)
     Dashboard = models.CharField(max_length=10,default=0)
-    manage_audiologist =models.CharField(max_length=255, null=True, blank=True)
+    manage_audiologist =models.CharField(max_length=255,default=0)
     Manage_Patients = models.CharField(max_length=10,default=0)
     Manage_Appointments = models.CharField(max_length=10,default=0)
     Hearing_Tests = models.CharField(max_length=10,default=0)
@@ -123,6 +123,7 @@ class Audiologistmenu(models.Model):
     Real_Time_Simulation = models.CharField(max_length=10,default=0)
     Follow_Up_Reminders = models.CharField(max_length=10,default=0)
     Manage_Performance   = models.CharField(max_length=10,default=0)
+    Logout = models.CharField(max_length=10,default=0)
    
 
 class Audiologist(models.Model):
@@ -132,8 +133,8 @@ class Audiologist(models.Model):
     experience_years = models.PositiveIntegerField()
     clinic_address = models.TextField()
     license_number = models.CharField(max_length=50, unique=True, null=True, blank=True)
-    available_days = models.CharField(max_length=100, help_text="E.g. Monday, Wednesday, Friday")
-    available_time = models.CharField(max_length=50, help_text="E.g. 10:00 AM - 4:00 PM")
+    available_days = models.CharField(max_length=100, null=True, blank=True)
+    available_time = models.CharField(max_length=50, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
 
@@ -144,9 +145,7 @@ class Patient(models.Model):
         ('other', 'Other'),
     )
     user = models.ForeignKey(CustomUser, on_delete=models.CASCADE,null=True)
-    patient_genid = models.CharField(max_length=20, unique=True, blank=True)  # <-- custom ID field
-
-   
+    patient_genid = models.CharField(max_length=20, unique=True, blank=True)  
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
     date_of_birth = models.DateField()
@@ -159,21 +158,38 @@ class Patient(models.Model):
 
    
 
-class Appointment(models.Model):
-    STATUS_CHOICES = (
-        ('pending', 'Pending'),
-        ('completed', 'Completed'),
-        ('canceled', 'Canceled'),
-    )
 
-    patient = models.ForeignKey('Patient', on_delete=models.CASCADE)
+
+class Appointment(models.Model):
+    STATUS_CHOICES = [
+        ('scheduled', 'Scheduled'),
+        ('completed', 'Completed'),
+        ('cancelled', 'Cancelled'),
+        ('rescheduled', 'Rescheduled'),
+    ]
+    
+    APPOINTMENT_TYPE_CHOICES = [
+        ('consultation', 'Consultation'),
+        ('hearing_test', 'Hearing Test'),
+        ('fitting', 'Hearing Aid Fitting'),
+        ('follow_up', 'Follow-up'),
+        ('adjustment', 'Hearing Aid Adjustment'),
+        ('repair', 'Repair Service'),
+    ]
+
+    audiologist = models.ForeignKey(Audiologist, on_delete=models.CASCADE, blank=True, null=True)
+    patient = models.ForeignKey(Patient, on_delete=models.CASCADE) 
     appointment_no = models.CharField(max_length=20, unique=True, blank=True)
     appointment_date = models.DateField()
-    reason = models.CharField(max_length=255)
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES,default='pending')
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    start_time = models.TimeField(blank=True, null=True)
+    end_time = models.TimeField(blank=True, null=True)
+    duration = models.PositiveIntegerField(blank=True, null=True, help_text="Duration in minutes")
+    type = models.CharField(max_length=50, choices=APPOINTMENT_TYPE_CHOICES, default='consultation')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='scheduled')
     notes = models.TextField(blank=True, null=True)
+    symptoms = models.TextField(blank=True, null=True, help_text="Patient-reported symptoms")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)    
 
 class HearingTest(models.Model):
     patient = models.ForeignKey(Patient, on_delete=models.CASCADE)
@@ -197,8 +213,6 @@ class Supplier(models.Model):
     address = models.TextField(blank=True, null=True)
     is_active = models.BooleanField(default=True)   
     created_at = models.DateTimeField(auto_now_add=True)
-  
-
 
 class HearingAidModel(models.Model):
     STYLE_CHOICES = [

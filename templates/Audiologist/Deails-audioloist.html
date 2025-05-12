@@ -2,6 +2,64 @@
 {% load static %}
 
 {% block content %}
+<style>
+
+    .dropbtn.disabled {
+    background-color: #008cff;
+    color: #fff;
+    cursor: not-allowed;
+    pointer-events: none; /* prevent interaction */
+}
+    .dropdown {
+        position: relative;
+        display: inline-block;
+         width: 300px;
+    }
+
+    .dropbtn {
+        background-color: #f8f9fa; /* light background */
+        color: #333;
+        padding: 10px 20px;
+        font-size: 16px;
+        border: 1px solid #ced4da;
+        border-radius: 5px;
+        cursor: pointer;
+        width: 100%;
+        text-align: left;
+    }
+
+    .dropbtn:focus {
+        outline: none;
+       
+    }
+
+    .dropdown-content {
+        display: none;
+        position: absolute;
+        background-color: #fff;
+        min-width: 100%;
+        box-shadow: 0px 4px 8px rgba(0,0,0,0.1);
+        z-index: 1;
+        padding: 10px;
+        border-radius: 5px;
+        border: 1px solid #ddd;
+        max-height: 200px;
+        overflow-y: auto;
+    }
+
+    .dropdown-content div {
+        padding: 15px;
+    }
+
+    .dropdown-content input[type="checkbox"] {
+        margin-right: 8px;
+    }
+
+    .dropdown:hover .dropdown-content {
+        display: block;
+    }
+</style>
+
 <div class="wrapper">
     <div class="page-wrapper">
         <div class="page-content">
@@ -12,7 +70,7 @@
                     <a href="{% url 'audiologist_list' %}" class="btn btn-link pe-0">
                         <i class="fa fa-caret-left"></i>
                     </a>
-                    <h4 class="mb-0 ms-2"> Audiologist Information</h4>
+                    <h4 class="mb-0 ms-2">Audiologist Information</h4>
                 </div>
             </div>
 
@@ -26,35 +84,35 @@
                             <!-- Profile Image Upload with Preview -->
                             <div class="col-md-12 text-center">
                                 <div class="profile-image-circle mb-2" onclick="document.getElementById('imageInput').click()" style="cursor:pointer;">
-                                    <img src="{% if user.profile_pic %}{{ user.profile_pic.url }}{% else %}{% static 'assets/images/defult.png' %}{% endif %}" 
-                                    alt="Image Preview" disable id="imagePreview" class="rounded-circle p-1 bg-primary" width="150px" height="150px">
+                                    <img src="{% if audiouser.profile_pic %}{{ audiouser.profile_pic.url }}{% else %}{% static 'assets/images/defult.png' %}{% endif %}" 
+                                    alt="Image Preview" id="imagePreview" class="rounded-circle p-1 bg-primary" width="150px" height="150px">
                                 </div>
-                                {% comment %}  <input type="file" id="imageInput"  name="profile_pic" class="form-control d-none" accept="image/*" onchange="previewImage(event, 'imagePreview')"> {% endcomment %}
+                                <input type="file" id="imageInput" name="profile_pic" class="form-control d-none" accept="image/*" onchange="previewImage(event, 'imagePreview')" disabled>
                             </div>
 
                             
                             <!-- First Name -->
                             <div class="col-md-6">
                                 <label for="first_name" class="form-label">First Name</label>
-                                <input type="text" name="first_name" id="first_name" class="form-control" value="{{ user.first_name }}" readonly>
+                                <input type="text" name="first_name" id="first_name" class="form-control" value="{{ audiouser.first_name }}" readonly>
                             </div>
 
                             <!-- Last Name -->
                             <div class="col-md-6">
                                 <label for="last_name" class="form-label">Last Name</label>
-                                <input type="text" name="last_name" id="last_name" class="form-control" value="{{ user.last_name }}" readonly>
+                                <input type="text" name="last_name" id="last_name" class="form-control" value="{{ audiouser.last_name }}" readonly>
                             </div>
 
                             <!-- Email -->
                             <div class="col-md-6">
                                 <label for="user_email" class="form-label">Email</label>
-                                <input type="email" name="email" id="user_email" class="form-control" value="{{ user.email }}" readonly>
+                                <input type="email" name="email" id="user_email" class="form-control" value="{{ audiouser.email }}" readonly>
                             </div>
 
                             <!-- Phone Number -->
                             <div class="col-md-6">
                                 <label for="user_phone" class="form-label">Phone Number</label>
-                                <input type="text" name="phone_number" id="user_phone" class="form-control" value="{{ user.phone_number }}" readonly>
+                                <input type="text" name="phone_number" id="user_phone" class="form-control" value="{{ audiouser.phone_number }}" readonly>
                             </div>
 
                             <!-- Qualifications -->
@@ -86,12 +144,97 @@
                                 <label for="license_number" class="form-label">License Number</label>
                                 <input type="text" name="license_number" id="license_number" class="form-control" value="{{ audiologistdata.license_number }}" readonly>
                             </div>
+                            
+                            <div class="col-md-6">
+                                <div class="dropdown">
+                                    <button class="dropbtn disabled" type="button">Select Permissions</button>
+                                    <div class="dropdown-content">
+
+                                        <div>
+                                            <input type="checkbox" id="Dashboard" name="permissions_checkbox" disabled
+                                            value="Dashboard" {% if audiologist_menu.Dashboard == "1" %}checked{% endif %}>
+                                            <label for="Dashboard">Dashboard</label>
+                                        </div>
+                                       
+                                        
+
+                                        <div>
+                                            <input type="checkbox" id="manage_audiologist" name="permissions_checkbox" disabled
+                                            value="manage_audiologist"{% if audiologist_menu.manage_audiologist == "1" %}checked{% endif %}>
+                                            <label for="manage_audiologist">Manage Audiologist</label>
+                                        </div>
+
+                                        <div>
+                                            <input type="checkbox" id="Manage_Patients" name="permissions_checkbox" disabled
+                                            value="Manage_Patients"{% if audiologist_menu.Manage_Patients == "1" %}checked{% endif %}>
+                                            <label for="Manage_Patients">Manage Patients</label>
+                                        </div>
+
+                                        <div>
+                                            <input type="checkbox" id="Manage_Appointments" name="permissions_checkbox" disabled
+                                            value="Manage_Appointments"{% if audiologist_menu.Manage_Appointments == "1" %}checked{% endif %}>
+                                            <label for="Manage_Appointments">Manage Appointments</label>
+                                        </div>
+
+                                        <div>
+                                            <input type="checkbox" id="Hearing_Tests" name="permissions_checkbox"disabled
+                                             value="Hearing_Tests"{% if audiologist_menu.Hearing_Tests == "1" %}checked{% endif %}>
+                                            <label for="Hearing_Tests">Hearing Tests</label>
+                                        </div>
+
+                                        <div>
+                                            <input type="checkbox" id="Suppliers" name="permissions_checkbox" disabled
+                                            value="Suppliers"{% if audiologist_menu.Suppliers == "1" %}checked{% endif %}>
+                                            <label for="Suppliers">Suppliers</label>
+                                        </div>
+
+                                        <div>
+                                            <input type="checkbox" id="Hearing_Aids_Catalog" name="permissions_checkbox" disabled
+                                            value="Hearing_Aids_Catalog"{% if audiologist_menu.Hearing_Aids_Catalog == "1" %}checked{% endif %}>
+                                            <label for="Hearing_Aids_Catalog">Hearing Aids Catalog</label>
+                                        </div>
+
+                                        <div>
+                                            <input type="checkbox" id="Fit_Configure" name="permissions_checkbox" disabled
+                                            value="Fit_Configure"{% if audiologist_menu.Fit_Configure == "1" %}checked{% endif %}>
+                                            <label for="Fit_Configure">Fit & Configure</label>
+                                        </div>
+
+                                        <div>
+                                            <input type="checkbox" id="Real_Time_Simulation" name="permissions_checkbox" disabled
+                                            value="Real_Time_Simulation"{% if audiologist_menu.Real_Time_Simulation == "1" %}checked{% endif %}>
+                                            <label for="Real_Time_Simulation">Real-Time Simulation</label>
+                                        </div>
+
+                                        <div>
+                                            <input type="checkbox" id="Follow_Up_Reminders" name="permissions_checkbox" disabled
+                                            value="Follow_Up_Reminders"{% if audiologist_menu.Follow_Up_Reminders == "1" %}checked{% endif %}>
+                                            <label for="Follow_Up_Reminders">Follow-Up Reminders</label>
+                                        </div>
+
+                                        <div>
+                                            <input type="checkbox" id="Manage_Performance" name="permissions_checkbox" disabled
+                                            value="Manage_Performance"{% if audiologist_menu.Manage_Performance == "1" %}checked{% endif %}>
+                                            <label for="Manage_Performance">Manage Performance</label>
+                                        </div>
+
+                                         <div>
+                                            <input type="checkbox" id="Logout" name="permissions_checkbox" disabled
+                                            value="Logout"{% if audiologist_menu.Logout == "1" %}checked{% endif %}>
+                                            <label for="Logout">Logout</label>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div> 
 
                             <!-- Available Days -->
                             <div class="col-md-6">
                                 <label for="available_days" class="form-label">Available Days</label>
                                 <input type="text" name="available_days" id="available_days" class="form-control" value="{{ audiologistdata.available_days }}" readonly>
                             </div>
+
+                            
 
                             <!-- Available Time -->
                             <div class="col-md-6">
@@ -103,6 +246,7 @@
 
                         <!-- Submit Button -->
                         <div class="text-end mt-4">
+                           
                            
                         </div>
                     </form>
@@ -125,3 +269,4 @@
     }
 </script>
 {% endblock content %}
+
