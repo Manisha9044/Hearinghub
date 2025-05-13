@@ -2,19 +2,29 @@
 {% load static %}
 
 {% block content %}
-<!-- Wrapper -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
 <style>
     .flatpickr-day.sunday {
         color: red !important;
     }
-</style> 
+    .form-label {
+        font-weight: 500;
+        margin-bottom: 8px;
+    }
+    .form-control, .form-select {
+        border-radius: 5px;
+    }
+    .card {
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.05);
+    }
+</style>
+
 <div class="wrapper">
     <div class="page-wrapper">
         <div class="page-content">
             
-            <!-- Page Heading -->
             <div class="main-page-hd mb-4">
                 <div class="d-flex align-items-center">
                     <div>
@@ -22,25 +32,23 @@
                             <i class="fa fa-caret-left"></i>
                         </a>
                     </div>
-                    <!-- Title -->
                     <div>
-                        <h4 class="mb-0">Edit Patient Appointment</h4>
+                        <h4 class="mb-0">Update Patient Appointment</h4>
                     </div>
                 </div>
             </div>
 
-            <!-- Appointment Form Card -->
             <div class="card">
                 <div class="card-body">
                     <form method="POST">
                         {% csrf_token %}
                         <div class="row g-4">
-         
+
                             <!-- Patient Selection -->
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="patient" class="form-label">Patient</label>
-                                    <select name="patient" id="patient" class="form-control" required>
+                                    <label for="patient" class="form-label">Patient*</label>
+                                    <select name="patient" id="patient" class="form-select" required>
                                         <option value="" disabled>Select a patient</option>
                                         {% for patient in patients %}
                                             <option value="{{ patient.id }}" {% if patient.id == appointdata.patient.id %}selected{% endif %}>
@@ -50,52 +58,102 @@
                                     </select>
                                 </div>
                             </div>
-                            
-                            <!-- Appointment Date -->
-                          
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="appointment_date" class="form-label">Appointment Date</label>
-                                    <input type="date" id="appointment_date" name="appointment_date"
-                                           class="form-control" value="{{ appointdata.appointment_date|date:'Y-m-d' }}" required>
-                                </div>
-                            </div>
-                            
 
-                            <!-- Reason for Appointment -->
+                            <!-- Audiologist Selection -->
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="reason" class="form-label">Reason</label>
-                                    <input type="text" id="reason" name="reason" class="form-control" 
-                                           placeholder="Enter Reason for Appointment" value="{{ appointdata.reason }}" required>
-                                </div>
-                            </div>
-
-                            <!-- Status -->
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="status" class="form-label">Status</label>
-                                    <select name="status" id="status" class="form-control" required>
-                                        <option value="pending" {% if appointdata.status == 'pending' %}selected{% endif %}>Pending</option>
-                                        <option value="completed" {% if appointdata.status == 'completed' %}selected{% endif %}>Completed</option>
-                                        <option value="canceled" {% if appointdata.status == 'canceled' %}selected{% endif %}>Canceled</option>
+                                    <label for="audiologist" class="form-label">Audiologist*</label>
+                                    <select name="audiologist" id="audiologist" class="form-select" required>
+                                        <option value="" disabled>Select Audiologist</option>
+                                        {% for audiologist in audiologists %}
+                                            <option value="{{ audiologist.id }}" {% if audiologist.id == appointdata.audiologist.id %}selected{% endif %}>
+                                                Dr. {{ audiologist.user.first_name }} {{ audiologist.user.last_name }}{% if audiologist.specialization %} ({{ audiologist.specialization }}){% endif %}
+                                            </option>
+                                        {% endfor %}
                                     </select>
                                 </div>
                             </div>
 
-                            <!-- Notes -->
+                            <!-- Appointment Date -->
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="notes" class="form-label">Notes</label>
-                                    <textarea id="notes" name="notes" class="form-control" placeholder="Enter any additional notes">{{ appointdata.notes }}</textarea>
+                                    <label for="appointment_date" class="form-label">Appointment Date*</label>
+                                    <input type="date" id="appointment_date" name="appointment_date"
+                                           class="form-control" 
+                                           value="{{ appointdata.appointment_date|date:'Y-m-d' }}" required>
                                 </div>
                             </div>
 
+                            <!-- Appointment Time -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="start_time" class="form-label">Start Time*</label>
+                                    <input type="time" id="start_time" name="start_time" 
+                                           value="{{ appointdata.start_time|time:'H:i' }}"
+                                           class="form-control" min="09:00" max="17:00" required>
+                                </div>
+                            </div>
+
+                            <!-- End Time -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="end_time" class="form-label">End Time*</label>
+                                    <input type="time" id="end_time" name="end_time" 
+                                           value="{{ appointdata.end_time|time:'H:i' }}"
+                                           class="form-control" min="09:00" max="17:00" required>
+                                </div>
+                            </div>
+
+                            <!-- Duration -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="duration" class="form-label">Duration (minutes)*</label>
+                                    <select name="duration" id="duration" class="form-select" required>
+                                        <option value="" disabled {% if not appointdata.duration %}selected{% endif %}>Select Duration (minutes)</option>
+                                        <option value="30" {% if appointdata.duration == '30' %}selected{% endif %}>30 minutes</option>
+                                        <option value="45" {% if appointdata.duration == '45' %}selected{% endif %}>45 minutes</option>
+                                        <option value="60" {% if appointdata.duration == '60' %}selected{% endif %}>60 minutes</option>
+                                        <option value="90" {% if appointdata.duration == '90' %}selected{% endif %}>90 minutes</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Appointment Type -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="type" class="form-label">Appointment Type*</label>
+                                    <select name="type" id="type" class="form-select" required>
+                                        <option value="" disabled {% if not appointdata.type %}selected{% endif %}>Select Appointment Type</option>
+                                        <option value="consultation" {% if appointdata.type == "consultation" %}selected{% endif %}>Consultation</option>
+                                        <option value="hearing_test" {% if appointdata.type == "hearing_test" %}selected{% endif %}>Hearing Test</option>
+                                        <option value="fitting" {% if appointdata.type == "fitting" %}selected{% endif %}>Hearing Aid Fitting</option>
+                                        <option value="follow_up" {% if appointdata.type == "follow_up" %}selected{% endif %}>Follow-up</option>
+                                        <option value="adjustment" {% if appointdata.type == "adjustment" %}selected{% endif %}>Hearing Aid Adjustment</option>
+                                        <option value="repair" {% if appointdata.type == "repair" %}selected{% endif %}>Repair Service</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Symptoms -->
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label for="symptoms" class="form-label">Patient Symptoms</label>
+                                    <textarea id="symptoms" name="symptoms" class="form-control" rows="2">{{ appointdata.symptoms }}</textarea>
+                                </div>
+                            </div>
+
+                            <!-- Notes -->
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label for="notes" class="form-label">Additional Notes</label>
+                                    <textarea id="notes" name="notes" class="form-control" rows="2">{{ appointdata.notes }}</textarea>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="mt-4 text-end">
-                            <button type="submit" class="btn btn-primary px-5">
-                                Edit Appointment
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bx bx-calendar-plus me-1"></i> Update Schedule Appointment
                             </button>
                         </div>
                     </form>
@@ -109,20 +167,80 @@
 <!-- Flatpickr JS -->
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script>
-    flatpickr("#appointment_date", {
-        dateFormat: "Y-m-d",
-        minDate: "today",
-        onDayCreate: function(dObj, dStr, fp, dayElem) {
-            const date = dayElem.dateObj;
-            if (date.getDay() === 0) {
-                dayElem.classList.add("sunday");
+    document.addEventListener('DOMContentLoaded', function () {
+        flatpickr("#appointment_date", {
+            dateFormat: "Y-m-d",
+            minDate: "today",
+            disable: [
+                function(date) {
+                    return (date.getDay() === 0); // Disable Sundays
+                }
+            ],
+            onDayCreate: function(dObj, dStr, fp, dayElem) {
+                if (dayElem.dateObj.getDay() === 0) {
+                    dayElem.classList.add("sunday");
+                }
             }
-        },
-        disable: [
-            function(date) {
-                return (date.getDay() === 0); // Disable Sundays
+        });
+
+        // Validate start time
+        const timeInput = document.getElementById('start_time');
+        timeInput.addEventListener('change', function () {
+            const selectedTime = this.value;
+            const [hours, minutes] = selectedTime.split(':').map(Number);
+            if (hours < 9 || hours >= 17) {
+                alert('Please select a time between 9:00 AM and 5:00 PM');
+                this.value = '';
             }
-        ]
+        });
+
+        // Auto-calculate end time and validate duration
+        const startTimeInput = document.getElementById('start_time');
+        const endTimeInput = document.getElementById('end_time');
+        const durationSelect = document.getElementById('duration');
+
+        function validateDuration() {
+            const start = startTimeInput.value;
+            const end = endTimeInput.value;
+            const duration = parseInt(durationSelect.value);
+
+            if (start && end && duration) {
+                const [startHour, startMinute] = start.split(':').map(Number);
+                const [endHour, endMinute] = end.split(':').map(Number);
+
+                const startTotal = startHour * 60 + startMinute;
+                const endTotal = endHour * 60 + endMinute;
+
+                const actualDuration = endTotal - startTotal;
+
+                if (actualDuration !== duration) {
+                    alert(`Start and End time must match the selected duration (${duration} minutes).`);
+                    endTimeInput.value = '';
+                }
+            }
+        }
+
+        endTimeInput.addEventListener('change', validateDuration);
+
+        durationSelect.addEventListener('change', function () {
+            const start = startTimeInput.value;
+            const duration = parseInt(this.value);
+
+            if (start && duration) {
+                const [startHour, startMinute] = start.split(':').map(Number);
+                let endHour = startHour;
+                let endMinute = startMinute + duration;
+
+                if (endMinute >= 60) {
+                    endHour += Math.floor(endMinute / 60);
+                    endMinute %= 60;
+                }
+
+                const formattedEndTime = `${String(endHour).padStart(2, '0')}:${String(endMinute).padStart(2, '0')}`;
+                endTimeInput.value = formattedEndTime;
+            }
+        });
     });
 </script>
+
 {% endblock content %}

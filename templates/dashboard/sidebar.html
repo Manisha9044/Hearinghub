@@ -50,14 +50,14 @@
     </li>
     {% endif %}
 
-    {% comment %} {% if 'Manage_Appointments' in selected_permissions and is_audiologist or request.user.is_superuser %}
+    {% if 'Manage_Appointments' in selected_permissions and is_audiologist or request.user.is_superuser %}
     <li>
         <a class="{{ active3 }}" href="{% url 'appointment_list' %}">
             <div class="parent-icon"><i class="bx bx-calendar"></i></div>
             <div class="menu-title">Manage Appointments</div>
         </a>
     </li>
-    {% endif %} {% endcomment %}
+    {% endif %} 
 
     {% if 'Hearing_Tests' in selected_permissions and is_audiologist or request.user.is_superuser %}
     <li>

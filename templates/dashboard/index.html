@@ -11,6 +11,8 @@
         
 
             <!-- Total Audiologist Card -->
+        
+             {% if request.user.is_superuser %}
             <div class="col">
                 <a href="{% url 'audiologist_list' %}" class="text-decoration-none">
                     <div class="card shadow-sm border-0 h-100">
@@ -18,7 +20,7 @@
                             <div class="d-flex align-items-center">
                                 <div>
                                     <h6 class="mb-0 text-secondary">Total Audiologist</h6>
-                                    <h4 class="my-1" style="color: #0d6efd;">{{totalaudiologist}}</h4>
+                                    <h4 class="my-1" style="color: #0d6efd;">{{ totalaudiologist }}</h4>
                                 </div>
                                 <div class="widgets-icons-2 rounded-circle bg-gradient-blues text-white ms-auto d-flex align-items-center justify-content-center"
                                     style="width: 50px; height: 50px;">
@@ -29,8 +31,29 @@
                     </div>
                 </a>
             </div>
-                
-                
+        {% elif request.user.is_audiologist %}   
+
+        <div class="col">
+                <a href="{% url 'audiologist_list' %}" class="text-decoration-none">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div>
+                                    <h6 class="mb-0 text-secondary">Total Audiologist</h6>
+                                    <h4 class="my-1" style="color: #0d6efd;">{{ totalaudiologist }}</h4>
+                                </div>
+                                <div class="widgets-icons-2 rounded-circle bg-gradient-blues text-white ms-auto d-flex align-items-center justify-content-center"
+                                    style="width: 50px; height: 50px;">
+                                    <i class="fas fa-user-doctor fa-lg"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div> 
+        {% endif %}
+                        
+            {% if request.user.is_superuser %}
             <!-- Total Patients Card -->
             <div class="col">
                 <a href="{% url 'patient_list' %}" class="text-decoration-none">
@@ -50,7 +73,9 @@
                     </div>
                 </a>
             </div>
+            {% endif %}
 
+            {% if request.user.is_superuser %}  
             <!-- Total Suppliers Card -->
             <div class="col">
                 <a href="{% url 'supplier_list' %}" class="text-decoration-none">
@@ -70,16 +95,18 @@
                     </div>
                 </a>
             </div>
-
+            {% endif %}
+           
+           {% if request.user.is_superuser %}
             <!-- Total Appointments Card -->
             <div class="col">
-                <a href="#" class="text-decoration-none">
+                <a href="{% url 'appointment_list' %}" class="text-decoration-none">
                     <div class="card shadow-sm border-0 h-100">
                         <div class="card-body">
                             <div class="d-flex align-items-center">
                                 <div>
                                     <h6 class="mb-0 text-secondary">Total Appointments</h6>
-                                    <h4 class="my-1" style="color: #0d6efd;">0</h4>
+                                    <h4 class="my-1" style="color: #0d6efd;">{{ total_appointments }}</h4>
                                 </div>
                                 <div class="widgets-icons-2 rounded-circle bg-gradient-blues text-white ms-auto d-flex align-items-center justify-content-center"
                                     style="width: 50px; height: 50px;">
@@ -90,16 +117,18 @@
                     </div>
                 </a>
             </div>
+            {% endif %}
         </div>
     
-
+        {% if request.user.is_superuser %}
         <div class="card mt-4">
             <div class="card-header">
                 <h5 class="mb-0">Recent Patients</h5>
             </div>
         
         
-
+ 
+           
             <div class="card-body">
 				
 					<div class="table-responsive">
@@ -128,7 +157,8 @@
 						</table>
 					</div>
                 </div>
-    </div>              
+    </div>    
+    {% endif %}          
     </div> <!-- end page-content -->
 </div> <!-- end page-wrapper -->
 

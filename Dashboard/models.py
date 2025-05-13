@@ -156,9 +156,6 @@ class Patient(models.Model):
     country = models.CharField(max_length=100,blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
-   
-
-
 
 class Appointment(models.Model):
     STATUS_CHOICES = [
@@ -234,7 +231,6 @@ class HearingAidModel(models.Model):
     image = models.ImageField(upload_to='hearing_aid_models/', blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
-  
 
 class FittingConfiguration(models.Model):
     patient = models.ForeignKey(Patient, on_delete=models.CASCADE, related_name="fittings")
@@ -252,7 +248,6 @@ class RealTimeSimulation(models.Model):
     environment = models.CharField(max_length=100)  
     feedback = models.TextField()
     simulated_at = models.DateTimeField(auto_now_add=True)
-
 
 class FittingReport(models.Model):
     fitting_configuration = models.ForeignKey(FittingConfiguration, on_delete=models.CASCADE, null=True, blank=True, related_name='reports')

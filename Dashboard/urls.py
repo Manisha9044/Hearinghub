@@ -7,7 +7,6 @@ from django.contrib.auth import views as auth_views
 urlpatterns = [
     path('', IndexView.as_view(), name='index'),
     path('admin-login/', AdminLogin.as_view(), name='admin_login'),
-    path('audiologist-login/', Audiologist_login.as_view(), name='audiologist_login'),
     
     path('password_reset/', auth_views.PasswordResetView.as_view(), name='password_reset'),
     path('password_reset/done/', auth_views.PasswordResetDoneView.as_view(), name='password_reset_done'),

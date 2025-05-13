@@ -18,6 +18,15 @@
                 </div>
             </div>
 
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
             <div class="card">
                 <div class="card-body">
                     <form id="hearingTestForm" method="post" enctype="multipart/form-data">
@@ -26,7 +35,7 @@
                             <!-- Patient -->
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="patient" class="form-label">Patient</label>
+                                    <label for="patient" class="form-label">Patient<span class="text-danger">*</span></label>
                                     <select name="patient" id="patient" class="form-select" required>
                                         <option value="">Select Patient</option>
                                         {% for patient in patients %}
@@ -39,8 +48,8 @@
                             <!-- Audiologist -->
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="audiologist" class="form-label">Audiologist</label>
-                                    <select name="audiologist" id="audiologist" class="form-select" required>
+                                    <label for="audiologist" class="form-label">Audiologist (optional)</label>
+                                    <select name="audiologist" id="audiologist" class="form-select">
                                         <option value="">Select Audiologist</option>
                                         {% for audiologist in audiologists %}
                                             <option value="{{ audiologist.id }}">{{ audiologist.first_name }} {{ audiologist.last_name }}</option>
@@ -51,44 +60,44 @@
 
                             <!-- Left Ear Threshold -->
                             <div class="col-md-6">
-                                <label for="left_ear_threshold" class="form-label">Left Ear Threshold (dB)</label>
+                                <label for="left_ear_threshold" class="form-label">Left Ear Threshold (dB)<span class="text-danger">*</span></label>
                                 <input type="number" id="left_ear_threshold" name="left_ear_threshold" placeholder="Enter Left Ear Threshold" class="form-control" required>
                             </div>
 
                             <!-- Right Ear Threshold -->
                             <div class="col-md-6">
-                                <label for="right_ear_threshold" class="form-label">Right Ear Threshold (dB)</label>
+                                <label for="right_ear_threshold" class="form-label">Right Ear Threshold (dB)<span class="text-danger">*</span></label>
                                 <input type="number" id="right_ear_threshold" name="right_ear_threshold" placeholder="Enter Right Ear Threshold" class="form-control" required>
                             </div>
 
                             <!-- Left Ear Frequency -->
                             <div class="col-md-6">
-                                <label for="left_ear_frequency" class="form-label">Left Ear Frequency (Hz)</label>
+                                <label for="left_ear_frequency" class="form-label">Left Ear Frequency (Hz)<span class="text-danger">*</span></label>
                                 <input type="number" id="left_ear_frequency" name="left_ear_frequency" placeholder="Enter Left Ear Frequency" class="form-control" required>
                             </div>
 
                             <!-- Right Ear Frequency -->
                             <div class="col-md-6">
-                                <label for="right_ear_frequency" class="form-label">Right Ear Frequency (Hz)</label>
+                                <label for="right_ear_frequency" class="form-label">Right Ear Frequency (Hz)<span class="text-danger">*</span></label>
                                 <input type="number" id="right_ear_frequency" name="right_ear_frequency" placeholder="Enter Right Ear Frequency" class="form-control" required>
                             </div>
 
                             <!-- Min Gain -->
                             <div class="col-md-6">
-                                <label for="min_gain" class="form-label">Min Gain (dB)</label>
+                                <label for="min_gain" class="form-label">Min Gain (dB)<span class="text-danger">*</span></label>
                                 <input type="number" id="min_gain" name="min_gain" placeholder="Enter Min Gain" class="form-control" required>
                             </div>
 
                             <!-- Max Gain -->
                             <div class="col-md-6">
-                                <label for="max_gain" class="form-label">Max Gain (dB)</label>
+                                <label for="max_gain" class="form-label">Max Gain (dB)<span class="text-danger">*</span></label>
                                 <input type="number" id="max_gain" name="max_gain" placeholder="Enter Max Gain" class="form-control" required>
                             </div>
 
                             <!-- Test Notes -->
                             <div class="col-md-12">
                                 <label for="test_notes" class="form-label">Test Notes</label>
-                                <textarea id="test_notes" name="test_notes" class="form-control" placeholder="Enter Test Notes"></textarea>
+                                <textarea id="test_notes" name="test_notes" class="form-control" rows="4" placeholder="Enter any relevant notes here..."></textarea>
                             </div>
 
                             <!-- Chart Display -->
@@ -97,7 +106,7 @@
                                     <canvas id="audiogramChart"></canvas>
                                 </div>
                                 <div class="text-end mt-3">
-                                    <button type="button" id="updateChart" class="btn btn-secondary">Update Chart</button>
+                                    <button type="button" id="updateChart" class="btn btn-outline-secondary">Update Chart</button>
                                 </div>
                             </div>
 
@@ -109,6 +118,7 @@
                     </form>
                 </div>
             </div>
+
         </div>
     </div>
 </div>
@@ -179,7 +189,7 @@ document.addEventListener('DOMContentLoaded', function () {
         let closest = 0;
         let minDiff = Infinity;
         standardFrequencies.forEach((f, i) => {
-            let diff = Math.abs(f - freq);
+            const diff = Math.abs(f - freq);
             if (diff < minDiff) {
                 closest = i;
                 minDiff = diff;

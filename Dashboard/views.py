@@ -22,35 +22,9 @@ import base64
 from django.db.models import CharField
 from django.db.models.functions import Cast 
 from django.contrib.auth.hashers import make_password
+from django.db.models import Q
 
 # Create your views here.
-@method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
-# class IndexView(View):
-#     def get(self, request):
-#         totapatients = Patient.objects.all().count()
-#         totalappointments = Appointment.objects.all().count()
-#         totalsuppliers = Supplier.objects.all().count()
-#         totalaudiologist = Audiologist.objects.all().count()
-#         recent_patients = Patient.objects.order_by('-created_at')[:10]
-#         users = request.user.id
-#         print(users)
-#         user_instance = CustomUser.objects.get(id=users)
-#         if user_instance.is_superuser:
-#             is_superuser = 'is_superuser'
-#             selected_permissions = None  
-#         else:
-#             is_superuser = 'not_superuser'  
-#         return render(request, 'dashboard/index.html', {
-#             'is_superuser': is_superuser,
-#             'total_patients':totapatients,
-#                         'total_appointments':totalappointments,
-#                         'total_suppliers':totalsuppliers,
-#                         'recent_patients':recent_patients,
-#                         'active1': 'active',
-#                         'totalaudiologist':totalaudiologist
-           
-#         })
-    
 
 @method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class IndexView(View):
@@ -61,8 +35,6 @@ class IndexView(View):
         context = {
             'active1': 'active',
         }
-
-        # Common data
         totapatients = Patient.objects.count()
         totalappointments = Appointment.objects.count()
         totalsuppliers = Supplier.objects.count()
@@ -95,80 +67,44 @@ class IndexView(View):
 
     
 class AdminLogin(View):
-    def get(self,request):
+    def get(self, request):
         if request.user.is_authenticated:
             return redirect('index')
-        return render(request,'dashboard/admin-login.html')
+        return render(request, 'dashboard/admin-login.html')
+
     def post(self, request):
         email = request.POST.get('email')
-        print(email,'hjsdffg')
         password = request.POST.get('password')
-        print(password,'hjsdffg')
-        user = authenticate(request=request,email=email,password=password) 
-        print(user,'hjsdffg')
+        user = authenticate(request=request, email=email, password=password)
+
         if user:
-            user_data= CustomUser.objects.filter(email=email).first()
-            if user_data.is_superuser == True:
-                login(request,user)
-                messages.success(request,'Login Successfully')
+            if user.is_superuser:
+                login(request, user)
+                messages.success(request, 'Admin login successful.')
                 return redirect('index')
-        messages.error(request, 'Wrong email  and Password')
-        return render(request, 'dashboard/admin-login.html')
-    
-
-# class Audiologist_login(View):
-#     def get(self,request):
-#         if request.user.is_authenticated:
-#             return redirect('index')
-#         return render(request,'dashboard/audiologist_login.html')
-#     def post(self, request):
-#         email = request.POST.get('email')
-#         password = request.POST.get('password')
-#         user = authenticate(request=request,email=email,password=password) 
-#         print(user,'user')
-#         if user:
-#             user_data= CustomUser.objects.filter(email=email).first()
-#             if user_data.is_audiologist == True:
-#                 login(request,user)
-#                 messages.success(request,'Audiologist Login Successfully')
-#                 return redirect('index')
-#         messages.error(request, 'Wrong email  and Password')
-#         return render(request, 'dashboard/audiologist_login.html')
-    
-
-class Audiologist_login(View):
-    def get(self,request):
-        return render(request,'dashboard/audiologist_login.html')
-    def post(self,request):
-        email = request.POST.get('email')
-        password = request.POST.get('password')
-        user = CustomUser.objects.all()
-        user =  authenticate(email=email,password=password)
-        if user is not None:
-            if user.is_audiologist==True:
-                if CustomUser.objects.filter(email=email,is_audiologist=True):
-                    login(request,user)
-                    messages.success(request,"login successfully")
-                    return redirect('index')
-                else:
-                    messages.error(request,'Invalid email or password')
+            elif user.is_audiologist:
+                login(request, user)
+                messages.success(request, 'Audiologist login successful.')
+                return redirect('index')
             else:
-                    messages.error(request,'Sorry You are not audiologist member')
+                messages.error(request, 'Unauthorized role.')
         else:
-            messages.error(request, 'Invalid email or password')
-        return render(request,'dashboard/audiologist_login.html')
+            messages.error(request, 'Invalid email or password.')
+
+        return render(request, 'dashboard/admin-login.html')   
 
 
-
-               
-
-
+    
 @method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')   
 class AdminUpdateProfile(View):
-    def get(self,request):
-        if request.user.is_superuser:
-            admindata = CustomUser.objects.filter(id=request.user.id,is_superuser=True)
-            return render(request,'dashboard/admin-profile.html',{'admindata':admindata})   
+    def get(self, request):
+        if request.user.is_authenticated:
+            if request.user.is_superuser:
+                admindata = CustomUser.objects.filter(id=request.user.id, is_superuser=True)
+                return render(request, 'dashboard/admin-profile.html', {'admindata': admindata}) 
+            elif request.user.is_audiologist:
+                admindata = CustomUser.objects.filter(id=request.user.id, is_audiologist=True)
+                return render(request, 'dashboard/admin-profile.html', {'admindata': admindata}) 
         messages.error(request, "You are not authorized to access this page.")
         return redirect('index')  
 
@@ -179,18 +115,24 @@ class AdminUpdateProfile(View):
         email = request.POST.get('email')
         phone_number = request.POST.get('phone_number')
         profile_pic = request.FILES.get('profile_pic')
-        print(profile_pic,'profile_pic')
-        user = CustomUser.objects.get(id=id)
-        user.first_name = first_name
-        user.last_name = last_name
-        user.email = email
-        user.phone_number = phone_number
-        if profile_pic:
-            user.profile_pic = profile_pic  
-       
-        user.save()
-        messages.success(request,'User Profile Updated Successfully!!')
-        return redirect('index')      
+
+        
+        try:
+            user = CustomUser.objects.get(id=id)
+            user.first_name = first_name
+            user.last_name = last_name
+            user.email = email
+            user.phone_number = phone_number
+
+            if profile_pic:
+                user.profile_pic = profile_pic  # Assign profile picture if provided 
+
+            user.save()
+            messages.success(request, 'Profile Updated Successfully!!')
+        except CustomUser.DoesNotExist:
+            messages.error(request, 'User not found.')
+        
+        return redirect('index')
     
 @method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class Admin_changepassword(View):
@@ -217,9 +159,6 @@ class AdminLogoutView(View):
             messages.success(request, 'Logout successfully.')
             return redirect('admin_login')    
     
-
-
-
 @method_decorator(login_required(login_url='/dashboard/admin-login'), name='dispatch')
 class AudiologistList(View):
     def get(self, request):
@@ -281,14 +220,9 @@ class AddAudiologistList(View):
                 user_type="Audiologist",
             )
         user.is_audiologist = True
-        user.set_password(password)  # 🔒 this hashes the password
+        user.set_password(password)  
         user.is_active = True
         user.save()
-
-      
-        
-
-
         Audiologist.objects.create(
                 user=user,
                 qualifications = qualifications,
@@ -300,8 +234,6 @@ class AddAudiologistList(View):
                 license_number=license_number,
             )
 
-       
-        # Save Audiologist menu preferences
         selected_permissions = request.POST.getlist('permissions_checkbox')
         audiologist_menu = Audiologistmenu()
         audiologist_menu.user = user
@@ -378,7 +310,6 @@ class EditAudiologistList(View):
             audiologistdata.save()
             # Update staff_menu
        
-
             audiologist_menu = Audiologistmenu.objects.get(user=audiouser.id)
             print(audiologist_menu,'audiologist_menu')
             audiologist_menu.Dashboard = 'Dashboard' in selected_permissions and '1' or '0'
@@ -406,6 +337,8 @@ class EditAudiologistList(View):
 class DeleteAudiologistList(View):
     def get(self,request,id):
         audiologistdata = Audiologist.objects.get(id=id)
+        audiologists = audiologistdata.user
+        audiologists.delete() 
         audiologistdata.delete()    
         messages.success(request, 'Audiologist Deleted successfully!')
         return redirect('audiologist_list') 
@@ -417,7 +350,7 @@ class DelailsAudiologistList(View):
         audiouser = audiologistdata.user 
         audiologist_menu = Audiologistmenu.objects.get(user=audiouser.id) 
         return render(request,'Audiologist/Deails-audioloist.html',{'audiologistdata':audiologistdata,'audiologist_menu':audiologist_menu,'audiouser': audiouser, 
-                            'active11': 'active'})
+                      'active11': 'active'})
     
     def post(self,request,id):
         audiologistdata = Audiologist.objects.get(id=id)  
@@ -482,8 +415,6 @@ class DelailsAudiologistList(View):
             messages.error(request, f"Error updating Audiologist: {str(e)}")
             return redirect('details_audiologistdata', id=id)   
         
-      
-                 
 @method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class PatientList(View):
     def get(self,request):
@@ -629,7 +560,6 @@ class PatientDetailCombinedView(View):
         hearing_tests = HearingTest.objects.filter(patient=patient).order_by('-test_date').first()
        
         
-        
         context = {
             'Patientdata': patient,
             'active2': 'active',
@@ -680,7 +610,6 @@ class PatientExportView(View):
         for report in test_reports:
             patient_reports.setdefault(report.patient.id, []).append(report)
 
-        
         patient_fittings = {}
         for fit in fit_configs:
             patient_fittings.setdefault(fit.patient.id, []).append(fit)
@@ -918,22 +847,33 @@ class EditAppointment(View):
     def get(self,request,id):
         appointdata = Appointment.objects.get(id=id)  
         patients = Patient.objects.all()
-        return render(request,'Manage-Appoinment/Edit-Appointment.html',{'appointdata':appointdata,'patients':patients,'active3':'active'})
+        audiologists = Audiologist.objects.all()
+        return render(request,'Manage-Appoinment/Edit-Appointment.html',{'appointdata':appointdata,'audiologists':audiologists,                   'patients':patients,'active3':'active'})
     
     def post(self,request,id):
         appointdata = Appointment.objects.get(id=id)
         patient_id = request.POST.get('patient')
         patient = Patient.objects.get(id=patient_id)
+        audiologist_id = request.POST.get('audiologist')
+        audiologist = Audiologist.objects.get(id=audiologist_id)
+        appointment_date = request.POST.get('appointment_date')
+        start_time = request.POST.get('start_time')
+        end_time = request.POST.get('end_time')
+        duration = request.POST.get('duration')
+        appointment_type = request.POST.get('type')
+        notes = request.POST.get('notes')
+        symptoms = request.POST.get('symptoms')
        
-        Appointment_date = request.POST.get('appointment_date')
-        Reason = request.POST.get('reason')
-        Status = request.POST.get('status')
-        Notes = request.POST.get('notes')
         appointdata.patient=patient
-        appointdata.appointment_date=Appointment_date
-        appointdata.reason=Reason
-        appointdata.status=Status
-        appointdata.notes=Notes
+        appointdata.audiologist=audiologist
+        appointdata.appointment_date=appointment_date
+        appointdata.start_time=start_time
+        appointdata.end_time=end_time
+        appointdata.duration=duration
+        appointdata.type=appointment_type
+        appointdata.notes=notes
+        appointdata.symptoms=symptoms
+        
         appointdata.save()
         messages.success(request, 'Appointment updated successfully!')
         return redirect('appointment_list')
@@ -951,25 +891,38 @@ class DetailsAppointment(View):
     def get(self,request,id):
         appointdata = Appointment.objects.get(id=id)  
         patients = Patient.objects.all()
-        return render(request,'Manage-Appoinment/details-appointment.html',{'appointdata':appointdata,'patients':patients,'active3':'active'})
+        audiologists = Audiologist.objects.all()
+        return render(request,'Manage-Appoinment/details-appointment.html',{'appointdata':appointdata,'audiologists':audiologists, 
+            'patients':patients,'active3':'active'})
     
+        
     def post(self,request,id):
         appointdata = Appointment.objects.get(id=id)
         patient_id = request.POST.get('patient')
         patient = Patient.objects.get(id=patient_id)
+        audiologist_id = request.POST.get('audiologist')
+        audiologist = Audiologist.objects.get(id=audiologist_id)
+        appointment_date = request.POST.get('appointment_date')
+        start_time = request.POST.get('start_time')
+        end_time = request.POST.get('end_time')
+        duration = request.POST.get('duration')
+        appointment_type = request.POST.get('type')
+        notes = request.POST.get('notes')
+        symptoms = request.POST.get('symptoms')
        
-        Appointment_date = request.POST.get('appointment_date')
-        Reason = request.POST.get('reason')
-        Status = request.POST.get('status')
-        Notes = request.POST.get('notes')
         appointdata.patient=patient
-        appointdata.appointment_date=Appointment_date
-        appointdata.reason=Reason
-        appointdata.status=Status
-        appointdata.notes=Notes
+        appointdata.audiologist=audiologist
+        appointdata.appointment_date=appointment_date
+        appointdata.start_time=start_time
+        appointdata.end_time=end_time
+        appointdata.duration=duration
+        appointdata.type=appointment_type
+        appointdata.notes=notes
+        appointdata.symptoms=symptoms
+        
         appointdata.save()
-        messages.success(request, 'Appointment Edit data successfully!')
-        return redirect('appointment_list')  
+        messages.success(request, 'Appointment updated successfully!')
+        return redirect('appointment_list') 
     
 @method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class HearingTestList(View):
@@ -979,11 +932,14 @@ class HearingTestList(View):
 
 
 
+
+
 @method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class AddHearingTest(View):
     def get(self, request):
         patients = Patient.objects.all()
-        audiologists = CustomUser.objects.filter(is_superuser=True)
+        audiologists = CustomUser.objects.filter(Q(is_superuser=True) | Q(is_audiologist=True))
+        print(audiologists, 'audiologists')
         return render(request, 'HearingTest/Add-hearing-test-list.html', {
             'patients': patients,
             'audiologists': audiologists,
@@ -992,23 +948,19 @@ class AddHearingTest(View):
 
     def post(self, request):
         try:
+            # Get and validate patient
             patient_id = request.POST.get('patient')
-            audiologist_id = request.POST.get('audiologist')
-            left_ear_threshold = int(request.POST.get('left_ear_threshold', 0))
-            right_ear_threshold = int(request.POST.get('right_ear_threshold', 0))
-            left_ear_frequency = int(request.POST.get('left_ear_frequency', 0))
-            right_ear_frequency = int(request.POST.get('right_ear_frequency', 0))
-            test_notes = request.POST.get('test_notes', '')
-            min_gain = request.POST.get('min_gain') or 0
-            max_gain = request.POST.get('max_gain') or 0
-
-            
+            if not patient_id:
+                messages.error(request, 'Patient is required.')
+                return redirect('add_hearingTest')
             try:
                 patient = Patient.objects.get(id=patient_id)
             except Patient.DoesNotExist:
-                messages.error(request, 'Patient does not exist.')
+                messages.error(request, 'Patient not found.')
                 return redirect('add_hearingTest')
 
+            # Get audiologist (optional)
+            audiologist_id = request.POST.get('audiologist')
             audiologist = None
             if audiologist_id:
                 try:
@@ -1016,7 +968,17 @@ class AddHearingTest(View):
                 except CustomUser.DoesNotExist:
                     messages.warning(request, 'Audiologist not found. Proceeding without assigning.')
 
-            
+            # Collect and convert numeric data
+            left_ear_threshold = int(request.POST.get('left_ear_threshold', 0))
+            right_ear_threshold = int(request.POST.get('right_ear_threshold', 0))
+            left_ear_frequency = int(request.POST.get('left_ear_frequency', 0))
+            right_ear_frequency = int(request.POST.get('right_ear_frequency', 0))
+            test_notes = request.POST.get('test_notes', '')
+
+            min_gain = int(request.POST.get('min_gain') or 0)
+            max_gain = int(request.POST.get('max_gain') or 0)
+
+            # Calculate hearing loss range
             avg_threshold = (left_ear_threshold + right_ear_threshold) / 2
             if avg_threshold <= 25:
                 hearing_loss_range = 'Mild'
@@ -1027,13 +989,16 @@ class AddHearingTest(View):
             else:
                 hearing_loss_range = 'Profound'
 
-            # Generate audiogram chart 
+            # Generate audiogram chart
             fig, ax = plt.subplots(figsize=(6, 4))
-            ax.plot([left_ear_frequency, right_ear_frequency], [left_ear_threshold, right_ear_threshold], marker='o')
+            ax.plot([left_ear_frequency], [left_ear_threshold], 'bo-', label='Left Ear')
+            ax.plot([right_ear_frequency], [right_ear_threshold], 'ro-', label='Right Ear')
             ax.set_title('Audiogram Chart')
             ax.set_xlabel('Frequency (Hz)')
             ax.set_ylabel('Threshold (dB HL)')
             ax.invert_yaxis()
+            ax.grid(True)
+            ax.legend()
 
             buf = BytesIO()
             fig.savefig(buf, format='png')
@@ -1041,7 +1006,7 @@ class AddHearingTest(View):
             audiogram_chart_file = ContentFile(buf.read())
             buf.close()
 
-           
+            # Save HearingTest object
             hearing_test = HearingTest(
                 patient=patient,
                 audiologist=audiologist,
@@ -1064,14 +1029,13 @@ class AddHearingTest(View):
         except Exception as e:
             messages.error(request, f"An error occurred: {str(e)}")
             return redirect('add_hearingTest')
-
            
 @method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')   
 class EditHearingTest(View):
     def get(self, request, id):
         try:
             hearing_test = HearingTest.objects.get(id=id)
-            audiologists = CustomUser.objects.filter(is_superuser=True)
+            audiologists = CustomUser.objects.filter(Q(is_superuser=True) | Q(is_audiologist=True))
             patients = Patient.objects.all()
             hearing_loss_choices = HearingTest._meta.get_field('hearing_loss_range').choices
 
@@ -1194,12 +1158,15 @@ class DeleteHearingTest(View):
         hearingdata.delete()
         messages.success(request,'Delete Hearing test data successfully')
         return redirect('hearingtest_list')
+    
+    
+      
 
 @method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class DetailsHearingTest(View):
     def get(self, request, id):
         hearing_test = HearingTest.objects.get(id=id)
-        audiologists = CustomUser.objects.filter(is_superuser=True)
+        audiologists = CustomUser.objects.filter(is_superuser=True,is_audiologist=True)
         patients = Patient.objects.all()
         hearing_loss_choices = HearingTest._meta.get_field('hearing_loss_range').choices
 
@@ -1555,7 +1522,7 @@ class FittingConfigurationCreateView(View):
     def get(self, request):
         patients = Patient.objects.all()
         hearing_aids = HearingAidModel.objects.all()
-        audiologists = CustomUser.objects.filter(is_superuser=True)
+        audiologists = CustomUser.objects.filter(Q(is_superuser=True) |Q(is_audiologist=True))
 
         context = {
             'patients': patients,
@@ -1602,7 +1569,7 @@ class FittingConfigurationupdateView(View):
         fittingConfi = FittingConfiguration.objects.get(id=id)
         patients = Patient.objects.all()
         hearing_aids = HearingAidModel.objects.all()
-        audiologists = CustomUser.objects.filter(is_superuser=True)
+        audiologists = CustomUser.objects.filter(Q(is_superuser=True) |Q(is_audiologist=True))
         context = {
             'fittingConfi': fittingConfi,
             'patients': patients,
@@ -1639,7 +1606,7 @@ class FittingConfigurationDetails(View):
         fittingConfi = FittingConfiguration.objects.get(id=id)
         patients = Patient.objects.all()
         hearing_aids = HearingAidModel.objects.all()
-        audiologists = CustomUser.objects.filter(is_superuser=True)
+        audiologists = CustomUser.objects.filter(is_superuser=True,is_audiologist=True)
         context = {
             'fittingConfi': fittingConfi,
             'patients': patients,
@@ -1753,7 +1720,7 @@ class FollowUpReminderList(View):
 class AddFollowUpReminder(View):
     def get(self, request):
         patients = Patient.objects.all()
-        audiologists = CustomUser.objects.filter(is_superuser=True)
+        audiologists = CustomUser.objects.filter(Q(is_superuser=True)|Q(is_audiologist=True))
         return render(request, 'FollowUpReminder/followup_add.html', {
             'patients': patients,
             'audiologists': audiologists,'active9':'active'}) 
@@ -1790,7 +1757,7 @@ class UpdateFollowUpReminder(View):
     def get(self, request, id):
         reminder = FollowUpReminder.objects.get(id=id)
         patients = Patient.objects.all()
-        audiologists = CustomUser.objects.filter(is_superuser=True)
+        audiologists = CustomUser.objects.filter(Q(is_superuser=True)|Q(is_audiologist=True))
         return render(request, 'FollowUpReminder/followup_edit.html', {
             'patients': patients,
             'audiologists': audiologists,
@@ -1845,7 +1812,7 @@ class AddHearingAidPerformance(View):
     def get(self, request):
         patients = Patient.objects.all()
         hearingmodels = HearingAidModel.objects.all()
-        audiologists = CustomUser.objects.filter(is_superuser=True)
+        audiologists = CustomUser.objects.filter(Q(is_superuser=True)|Q(is_audiologist=True))
         return render(request, 'Hearing-Performance/Add-performance.html', {
             'patients': patients,
             'audiologists': audiologists,
@@ -1902,7 +1869,7 @@ class EditHearingAidPerformance(View):
         
         patients = Patient.objects.all()
         hearingmodels = HearingAidModel.objects.all()
-        audiologists = CustomUser.objects.filter(is_superuser=True)
+        audiologists = CustomUser.objects.filter(Q(is_superuser=True)|Q(is_audiologist=True))
         
         return render(request, 'Hearing-Performance/Edit-performance.html', {
             'patients': patients,
@@ -1970,7 +1937,7 @@ class DetailsHearingAidPerformance(View):
         hearingperformance = HearingAidPerformanceLog.objects.get(id=id)
         patients = Patient.objects.all()
         hearingmodels = HearingAidModel.objects.all()
-        audiologists = CustomUser.objects.filter(is_superuser=True)
+        audiologists = CustomUser.objects.filter(is_superuser=True,is_audiologist=True)
         
         return render(request, 'Hearing-Performance/Details-performance.html', {
             'patients': patients,
