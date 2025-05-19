@@ -80,11 +80,11 @@ class AdminLogin(View):
         if user:
             if user.is_superuser:
                 login(request, user)
-                messages.success(request, 'Admin login successful.')
+                messages.success(request, 'Admin login successfully.')
                 return redirect('index')
             elif user.is_audiologist:
                 login(request, user)
-                messages.success(request, 'Audiologist login successful.')
+                messages.success(request, 'Audiologist login successfully.')
                 return redirect('index')
             else:
                 messages.error(request, 'Unauthorized role.')
@@ -94,7 +94,6 @@ class AdminLogin(View):
         return render(request, 'dashboard/admin-login.html')   
 
 
-    
 @method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')   
 class AdminUpdateProfile(View):
     def get(self, request):
@@ -125,8 +124,7 @@ class AdminUpdateProfile(View):
             user.phone_number = phone_number
 
             if profile_pic:
-                user.profile_pic = profile_pic  # Assign profile picture if provided 
-
+                user.profile_pic = profile_pic  
             user.save()
             messages.success(request, 'Profile Updated Successfully!!')
         except CustomUser.DoesNotExist:
@@ -164,7 +162,7 @@ class AudiologistList(View):
     def get(self, request):
         audiologist_list = CustomUser.objects.filter(is_audiologist=True, is_superuser=False).order_by('id')
         audiologistdata = Audiologist.objects.filter(user__in=audiologist_list).select_related('user')
-        # print(audiologistdata,'audiologistdata')
+        # print(audiologistdata,'audiologistdata') 
         context = {
             'audiologist_list': audiologist_list,
             'audiologistdata': audiologistdata,
@@ -696,7 +694,6 @@ class HearingTestReportView(View):
     def create_audiogram_chart(self, left_threshold, left_frequency, right_threshold, right_frequency):
         fig, ax = plt.subplots()
 
-        # Plotting the audiogram data
         ax.plot(left_frequency, left_threshold, 'bo-', label='Left Ear', markersize=5)
         ax.plot(right_frequency, right_threshold, 'ro-', label='Right Ear', markersize=5)
 
@@ -706,8 +703,8 @@ class HearingTestReportView(View):
         ax.set_title('Audiogram Chart')
         ax.legend()
 
-        # Save the plot to a BytesIO object
-        img_stream = io.BytesIO()  # BytesIO used to handle binary data in memory as a file-like object.
+      
+        img_stream = io.BytesIO()  
         plt.savefig(img_stream, format='png')
         img_stream.seek(0)
 
@@ -773,6 +770,8 @@ class FittingReportPDFView(View):
         if pisa_status.err:
             return HttpResponse(f'PDF generation error: <pre>{html}</pre>')
         return response
+
+
    
 @method_decorator(login_required(login_url="/dashboard/admin-login"),name='dispatch')
 class AppointmentList(View):

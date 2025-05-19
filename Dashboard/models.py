@@ -76,9 +76,7 @@ class CustomUser(AbstractBaseUser):
         ('audiologist', 'Audiologist'),
         ('patient', 'Patient'),
         ('supplier', 'Supplier'),
-        
     )
-
     ROLE_CHOICES = (
         ('audiologist', 'Audiologist'),
         ('admin', 'Admin'),
@@ -108,7 +106,6 @@ class CustomUser(AbstractBaseUser):
         return self.email  
     def get_all_permissions(self, obj=None):
         return []
-    
 
 class Audiologistmenu(models.Model):
     user= models.ForeignKey(CustomUser,on_delete=models.CASCADE,null=True,blank=True)
@@ -124,7 +121,6 @@ class Audiologistmenu(models.Model):
     Follow_Up_Reminders = models.CharField(max_length=10,default=0)
     Manage_Performance   = models.CharField(max_length=10,default=0)
     Logout = models.CharField(max_length=10,default=0)
-   
 
 class Audiologist(models.Model):
     user = models.ForeignKey(CustomUser, on_delete=models.CASCADE,null=True)
@@ -136,7 +132,6 @@ class Audiologist(models.Model):
     available_days = models.CharField(max_length=100, null=True, blank=True)
     available_time = models.CharField(max_length=50, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
-
 
 class Patient(models.Model):
     GENDER_CHOICES = (
@@ -156,7 +151,6 @@ class Patient(models.Model):
     country = models.CharField(max_length=100,blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
-
 class Appointment(models.Model):
     STATUS_CHOICES = [
         ('scheduled', 'Scheduled'),
@@ -173,7 +167,6 @@ class Appointment(models.Model):
         ('adjustment', 'Hearing Aid Adjustment'),
         ('repair', 'Repair Service'),
     ]
-
     audiologist = models.ForeignKey(Audiologist, on_delete=models.CASCADE, blank=True, null=True)
     patient = models.ForeignKey(Patient, on_delete=models.CASCADE) 
     appointment_no = models.CharField(max_length=20, unique=True, blank=True)
